@@ -15,7 +15,16 @@
         "bb5e3d73-2f4d-4f29-b92c-3bf17fbfb36f": {
           "type": "shopify://apps/collabs/blocks/application-page/54758706-9f25-4fa9-a553-64720a4c998b",
           "settings": {
-            "heading": "Join the OneClickAudio community"
+            "heading": "Join the OneClickAudio community",
+            "show_square_logo": true,
+            "show_partnership_info": true,
+            "button_text": "Apply now",
+            "number_of_images": "3",
+            "logo_position": "above",
+            "corner_style": "square",
+            "button_background_color": "#000000",
+            "button_label_color": "#ffffff",
+            "link_color": "#2c6ecb"
           }
         }
       },
