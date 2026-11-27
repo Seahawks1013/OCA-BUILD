@@ -1,0 +1,560 @@
+{%- comment -%}
+  Gabe Chain (Lite) email popup
+  Captures an email + DAW choice as a Shopify customer (subscribed to email
+  marketing) and tags them:  lite-signup  +  daw-fl-studio | daw-logic | daw-ableton
+  A Shopify Email "Welcome new subscriber" automation then sends the Lite
+  download link and the welcome discount code.
+
+  Rendered once from layout/theme.liquid. Shows once per visitor:
+  - dismissed  -> hidden for `dismiss_days` days
+  - signed up  -> never shown again on that browser
+{%- endcomment -%}
+
+{%- liquid
+  assign lp_show = section.settings.enabled
+  if section.settings.show_on == 'home' and request.page_type != 'index'
+    assign lp_show = false
+  endif
+  if request.page_type == 'cart' or request.page_type == 'password'
+    assign lp_show = false
+  endif
+  if customer and customer.accepts_marketing and section.settings.hide_for_subscribers
+    assign lp_show = false
+  endif
+-%}
+
+{%- if lp_show or request.design_mode -%}
+<lite-popup
+  class="lp"
+  data-delay="{{ section.settings.delay | times: 1000 }}"
+  data-dismiss-days="{{ section.settings.dismiss_days }}"
+  {% if request.design_mode %}data-design-mode{% endif %}
+  style="
+    --lp-bg: {{ section.settings.background_color }};
+    --lp-ink: {{ section.settings.ink_color }};
+    --lp-muted: {{ section.settings.muted_color }};
+    --lp-accent: {{ section.settings.accent_color }};
+    --lp-line: {{ section.settings.line_color }};
+  "
+>
+  {%- form 'customer', id: 'LitePopupForm', class: 'lp__form-wrap' -%}
+    {%- liquid
+      assign lp_state = 'form'
+      if form.posted_successfully?
+        assign lp_state = 'success'
+      elsif form.errors
+        assign lp_state = 'error'
+      endif
+    -%}
+
+    <dialog
+      class="lp__dialog"
+      closedby="any"
+      aria-labelledby="LitePopupTitle-{{ section.id }}"
+      data-state="{{ lp_state }}"
+    >
+      <button type="button" class="lp__close" data-lp-close aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="lp__grid">
+        {%- comment -%} ---------- left: the offer ---------- {%- endcomment -%}
+        <div class="lp__art" aria-hidden="true">
+          {%- if section.settings.image != blank -%}
+            {{ section.settings.image | image_url: width: 900 | image_tag: class: 'lp__img', loading: 'lazy', alt: '' }}
+          {%- endif -%}
+          <div class="lp__art-copy">
+            <span class="lp__tag">Free</span>
+            <span class="lp__art-title">Gabe <br>Chain</span>
+            <span class="lp__art-sub">Lite</span>
+          </div>
+          <div class="lp__bars">
+            {%- for i in (1..24) -%}{%- assign h = i | times: 7 | modulo: 11 | times: 8 | plus: 15 -%}<i style="--i:{{ i }};--h:{{ h }}%"></i>{%- endfor -%}
+          </div>
+        </div>
+
+        {%- comment -%} ---------- right: form / success ---------- {%- endcomment -%}
+        <div class="lp__body">
+          {%- if lp_state == 'success' -%}
+            <p class="lp__eyebrow">You're in</p>
+            <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.success_headline }}</h2>
+            <div class="lp__lede">{{ section.settings.success_body }}</div>
+            <button type="button" class="lp__btn" data-lp-close>{{ section.settings.success_button }}</button>
+          {%- else -%}
+            <p class="lp__eyebrow">{{ section.settings.eyebrow }}</p>
+            <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.headline }}</h2>
+            <div class="lp__lede">{{ section.settings.body }}</div>
+
+            <input type="hidden" name="contact[accepts_marketing]" value="true">
+
+            <fieldset class="lp__daws">
+              <legend class="lp__label">Pick your DAW</legend>
+              <div class="lp__pills">
+                <label class="lp__pill">
+                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-fl-studio" required checked>
+                  <span>FL Studio</span>
+                </label>
+                <label class="lp__pill">
+                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-logic">
+                  <span>Logic</span>
+                </label>
+                <label class="lp__pill">
+                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-ableton">
+                  <span>Ableton</span>
+                </label>
+              </div>
+              <p class="lp__note" data-lp-soon hidden>{{ section.settings.coming_soon_note }}</p>
+            </fieldset>
+
+            <label class="lp__label" for="LitePopupEmail-{{ section.id }}">Email</label>
+            <div class="lp__row">
+              <input
+                class="lp__input"
+                id="LitePopupEmail-{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                autocomplete="email"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="you@email.com"
+                required
+                {% if lp_state == 'error' %}aria-invalid="true" aria-describedby="LitePopupError-{{ section.id }}"{% endif %}
+              >
+              <button type="submit" class="lp__btn">{{ section.settings.button_label }}</button>
+            </div>
+
+            {%- if lp_state == 'error' -%}
+              <p class="lp__error" id="LitePopupError-{{ section.id }}" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+              </p>
+            {%- endif -%}
+
+            <p class="lp__fine">{{ section.settings.fine_print }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    </dialog>
+  {%- endform -%}
+</lite-popup>
+
+<script>
+  if (!customElements.get('lite-popup')) {
+    customElements.define('lite-popup', class extends HTMLElement {
+      connectedCallback() {
+        this.dialog = this.querySelector('dialog');
+        if (!this.dialog) return;
+        this.KEY = 'oca-lite-popup';
+        const state = this.dialog.dataset.state;
+
+        this.querySelectorAll('[data-lp-close]').forEach((b) => b.addEventListener('click', () => this.dialog.close()));
+        this.dialog.addEventListener('close', () => this.remember('dismissed'));
+
+        // Light-dismiss fallback for browsers without <dialog closedby> (Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          this.dialog.addEventListener('click', (e) => {
+            if (e.target !== this.dialog) return;
+            const r = this.dialog.getBoundingClientRect();
+            const inside = r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right;
+            if (!inside) this.dialog.close();
+          });
+        }
+
+        // "Coming soon" note for Logic / Ableton
+        const soon = this.querySelector('[data-lp-soon]');
+        this.querySelectorAll('input[name="contact[tags]"]').forEach((r) =>
+          r.addEventListener('change', () => { if (soon) soon.hidden = r.value.includes('fl-studio'); })
+        );
+
+        const form = this.querySelector('form');
+        form?.addEventListener('submit', () => this.remember('subscribed'));
+
+        // After a post the page reloads: show the result right away
+        if (state === 'success' || state === 'error') {
+          if (state === 'success') this.remember('subscribed');
+          this.open();
+          return;
+        }
+
+        if (this.hasAttribute('data-design-mode')) return; // open it from the theme editor instead
+        if (this.suppressed()) return;
+        setTimeout(() => this.open(), Number(this.dataset.delay) || 0);
+      }
+
+      open() {
+        if (!this.dialog.open) this.dialog.showModal();
+      }
+
+      remember(kind) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+          if (prev.kind === 'subscribed') return;
+          localStorage.setItem(this.KEY, JSON.stringify({ kind, at: Date.now() }));
+        } catch (e) {}
+      }
+
+      suppressed() {
+        try {
+          const s = JSON.parse(localStorage.getItem(this.KEY) || 'null');
+          if (!s) return false;
+          if (s.kind === 'subscribed') return true;
+          const days = Number(this.dataset.dismissDays) || 7;
+          return Date.now() - s.at < days * 864e5;
+        } catch (e) {
+          return false;
+        }
+      }
+    });
+  }
+
+  // Theme editor: open the popup while its section is selected
+  document.addEventListener('shopify:section:select', (e) => {
+    const p = e.target.querySelector('lite-popup dialog');
+    if (p && !p.open) p.showModal();
+  });
+  document.addEventListener('shopify:section:deselect', (e) => {
+    const p = e.target.querySelector('lite-popup dialog');
+    if (p && p.open) p.close();
+  });
+</script>
+{%- endif -%}
+
+{% stylesheet %}
+  .lp__dialog {
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--lp-bg, #f1f1ef);
+    color: var(--lp-muted, #6b6b68);
+    box-shadow: 0 40px 120px rgb(10 14 38 / 0.45);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lp__dialog::backdrop {
+    background: rgb(10 14 38 / 0.62);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .lp__dialog[open] { animation: lp-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .lp__dialog[open]::backdrop { animation: lp-fade 0.4s ease; }
+
+  @keyframes lp-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  @keyframes lp-fade { from { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp__dialog[open], .lp__dialog[open]::backdrop, .lp__bars i { animation: none; }
+  }
+
+  .lp__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--lp-line, #d9d9d4);
+    border-radius: 999px;
+    background: var(--lp-bg, #f1f1ef);
+    color: var(--lp-ink, #111);
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .lp__close:hover { background: var(--lp-ink, #111); border-color: var(--lp-ink, #111); color: #fff; }
+
+  .lp__grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    min-height: 460px;
+  }
+
+  /* ---------- left: offer art ---------- */
+  .lp__art {
+    position: relative;
+    overflow: hidden;
+    background: var(--lp-accent, #1242fd);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 32px;
+  }
+
+  .lp__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+    mix-blend-mode: luminosity;
+  }
+
+  .lp__art-copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+
+  .lp__tag {
+    padding: 6px 12px;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .lp__art-title {
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(56px, 7vw, 92px);
+    font-weight: 900;
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+  }
+
+  .lp__art-sub {
+    margin-top: 10px;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 900;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .lp__bars {
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    right: 32px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0.55;
+  }
+
+  .lp__bars i {
+    flex: 1;
+    border-radius: 999px;
+    background: #fff;
+    transform-origin: center;
+    height: var(--h, 60%);
+    align-self: center;
+    animation: lp-wave 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -90ms);
+  }
+
+  @keyframes lp-wave { to { transform: scaleY(0.35); } }
+
+  /* ---------- right: form ---------- */
+  .lp__body {
+    padding: 48px 40px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .lp__eyebrow {
+    margin: 0 0 0.9rem;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--lp-accent, #1242fd);
+  }
+
+  .lp__headline {
+    margin: 0;
+    font-family: var(--font-heading--family, inherit);
+    font-size: clamp(30px, 3.4vw, 42px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    color: var(--lp-ink, #111);
+  }
+
+  .lp__lede {
+    margin: 1rem 0 1.6rem;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .lp__lede > * { margin: 0; }
+  .lp__lede strong { color: var(--lp-ink, #111); }
+
+  .lp__daws { border: 0; margin: 0 0 1.3rem; padding: 0; min-inline-size: 0; }
+
+  .lp__label {
+    display: block;
+    padding: 0;
+    margin: 0 0 0.6rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--lp-ink, #111);
+  }
+
+  .lp__pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .lp__pill { position: relative; cursor: pointer; }
+
+  .lp__pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .lp__pill span {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid var(--lp-line, #d9d9d4);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--lp-ink, #111);
+    background: #fff;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .lp__pill:hover span { border-color: var(--lp-ink, #111); }
+
+  .lp__pill input:checked + span {
+    background: var(--lp-accent, #1242fd);
+    border-color: var(--lp-accent, #1242fd);
+    color: #fff;
+  }
+
+  .lp__pill input:focus-visible + span { outline: 2px solid var(--lp-accent, #1242fd); outline-offset: 3px; }
+
+  .lp__note { margin: 0.7rem 0 0; font-size: 13px; line-height: 1.45; color: var(--lp-ink, #111); }
+
+  .lp__row { display: flex; gap: 8px; }
+
+  .lp__input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 18px;
+    border: 1px solid var(--lp-line, #d9d9d4);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    color: var(--lp-ink, #111);
+  }
+
+  .lp__input:focus-visible { outline: 2px solid var(--lp-accent, #1242fd); outline-offset: 1px; border-color: transparent; }
+  .lp__input[aria-invalid='true'] { border-color: #d93025; }
+
+  .lp__btn {
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--lp-ink, #111);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .lp__btn:hover { background: var(--lp-accent, #1242fd); transform: translateY(-2px); }
+  .lp__btn:focus-visible { outline: 2px solid var(--lp-accent, #1242fd); outline-offset: 3px; }
+
+  .lp__body > .lp__btn { align-self: flex-start; }
+
+  .lp__error { margin: 0.7rem 0 0; font-size: 13px; color: #d93025; }
+
+  .lp__fine { margin: 1.1rem 0 0; font-size: 12px; line-height: 1.5; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 749px) {
+    .lp__grid { grid-template-columns: 1fr; min-height: 0; }
+    .lp__art { padding: 22px 22px 20px; min-height: 170px; }
+    .lp__bars { top: 22px; left: 22px; right: 70px; height: 44px; }
+    .lp__art-title { font-size: 48px; }
+    .lp__art-title br { display: none; }
+    .lp__art-sub { font-size: 18px; }
+    .lp__tag { margin-bottom: 12px; }
+    .lp__close { background: rgb(255 255 255 / 0.15); border-color: rgb(255 255 255 / 0.5); color: #fff; }
+    .lp__body { padding: 26px 22px 24px; }
+    .lp__row { flex-direction: column; }
+    .lp__btn { width: 100%; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Gabe Chain Lite popup",
+  "class": "lite-popup-section",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
+    {
+      "type": "select",
+      "id": "show_on",
+      "label": "Show on",
+      "options": [
+        { "value": "all", "label": "Every page (except cart)" },
+        { "value": "home", "label": "Homepage only" }
+      ],
+      "default": "all"
+    },
+    { "type": "range", "id": "delay", "label": "Delay before showing", "min": 0, "max": 30, "step": 1, "unit": "s", "default": 6 },
+    { "type": "range", "id": "dismiss_days", "label": "Hide after closing for", "min": 1, "max": 30, "step": 1, "unit": "d", "default": 7 },
+    { "type": "checkbox", "id": "hide_for_subscribers", "label": "Hide for logged-in subscribers", "default": true },
+    { "type": "header", "content": "Offer" },
+    { "type": "image_picker", "id": "image", "label": "Background image (optional)" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free vocal chain" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "Get the Gabe Chain (Lite) free" },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Text",
+      "default": "<p>Drop your email and we'll send you the Lite chain, plus <strong>10% off</strong> your first order.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send it" },
+    {
+      "type": "text",
+      "id": "coming_soon_note",
+      "label": "Logic / Ableton note",
+      "default": "Your version is on the way. We'll email it the moment it drops, and your discount code comes right away."
+    },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "By signing up you agree to get emails from OneClickAudio. Unsubscribe anytime."
+    },
+    { "type": "header", "content": "After signup" },
+    { "type": "text", "id": "success_headline", "label": "Headline", "default": "Check your inbox" },
+    {
+      "type": "richtext",
+      "id": "success_body",
+      "label": "Text",
+      "default": "<p>Your Gabe Chain (Lite) and discount code are on the way. Don't see it in a few minutes? Check your spam or promotions folder.</p>"
+    },
+    { "type": "text", "id": "success_button", "label": "Button label", "default": "Keep browsing" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" },
+    { "type": "color", "id": "ink_color", "label": "Headings", "default": "#111111" },
+    { "type": "color", "id": "muted_color", "label": "Text", "default": "#6b6b68" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#1242fd" },
+    { "type": "color", "id": "line_color", "label": "Borders", "default": "#d9d9d4" }
+  ]
+}
+{% endschema %}
