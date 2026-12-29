@@ -105,7 +105,7 @@
                   <p class="pab__eyebrow">{{ block.settings.eyebrow }}</p>
                 {%- endif -%}
                 {%- if block.settings.title != blank -%}
-                  <h3 class="pab__title">{{ block.settings.title }}</h3>
+                  <h3 class="pab__title" style="--pab-chars: {{ block.settings.title | size | at_least: 1 }}">{{ block.settings.title }}</h3>
                 {%- endif -%}
                 {%- if block.settings.subline != blank -%}
                   <p class="pab__subline">{{ block.settings.subline }}</p>
@@ -905,7 +905,7 @@
     padding-block-end: 1.25rem;
   }
 
-  .pab__copy { padding-block-end: 0.5rem; }
+  .pab__copy { padding-block-end: 0.5rem; container-type: inline-size; }
 
   .pab__eyebrow {
     font-family: var(--font-heading--family, inherit);
@@ -920,7 +920,9 @@
     font-family: var(--font-heading--family, inherit);
     /* Scales down with the viewport so a long word shrinks instead of
        breaking mid-word. Never scaled by transform, so it is never squashed. */
-    font-size: min(var(--pab-title, 76px), 7.4vw);
+    /* Longer titles shrink to stay on one line: width of the copy column
+       divided by the character count (about 0.8em per uppercase glyph). */
+    font-size: min(var(--pab-title, 76px), 7.4vw, calc(100cqi / (var(--pab-chars, 8) * 0.8)));
     font-weight: 900;
     line-height: 0.86;
     letter-spacing: -0.045em;
@@ -1375,7 +1377,7 @@
     .pab__head { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
     .pab__copy { order: 2; }
     .pab__art { order: 1; }
-    .pab__title { font-size: var(--pab-title-mobile, 46px); }
+    .pab__title { font-size: min(var(--pab-title-mobile, 46px), calc(100cqi / (var(--pab-chars, 8) * 0.8))); }
     .pab__subline { text-align: left; }
     .pab__panel { padding: 16px; border-radius: calc(var(--pab-radius, 22px) * 0.8); }
     .pab__cta { inline-size: 100%; justify-content: space-between; }
