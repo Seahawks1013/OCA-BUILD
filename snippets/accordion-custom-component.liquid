@@ -12,6 +12,7 @@
   @param {boolean} [disable_on_mobile] - Disables accordion behavior on mobile
   @param {boolean} [disable_animation_on_desktop] - Disables animation on desktop (for horizontal filters)
   @param {boolean} [close_with_escape] - Enables closing with escape key
+  @param {boolean} [role_listitem] - Adds role="listitem" (when rendered inside an overflow list)
   @param {string} [data_filter_param_name] - Filter param name for facet identification
 
   @example
@@ -30,6 +31,9 @@
 {% render 'summary-icon-styles' %}
 
 <accordion-custom
+  {% if role_listitem %}
+    role="listitem"
+  {% endif %}
   {% if class %}
     class="{{ class }}"
   {% endif %}

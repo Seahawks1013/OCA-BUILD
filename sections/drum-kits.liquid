@@ -71,7 +71,7 @@
       <section class="dk__block">
         {%- if section.settings.points_headline != blank -%}
           <div class="dk__block-head" data-reveal>
-            <h3 class="dk__h3">{{ section.settings.points_headline }}</h3>
+            <h2 class="dk__h3">{{ section.settings.points_headline }}</h2>
           </div>
         {%- endif -%}
 
@@ -83,7 +83,7 @@
             <li class="dk__point" data-reveal style="--d:{{ pi | times: 80 }}ms" {{ block.shopify_attributes }}>
               <span class="dk__point-num">{{ pi | prepend: '0' | slice: -2, 2 }}</span>
               {%- if block.settings.title != blank -%}
-                <h4 class="dk__point-title">{{ block.settings.title }}</h4>
+                <h3 class="dk__point-title">{{ block.settings.title }}</h3>
               {%- endif -%}
               {%- if block.settings.text != blank -%}
                 <p class="dk__point-text">{{ block.settings.text }}</p>
@@ -100,7 +100,7 @@
         {%- if section.settings.kits_headline != blank or section.settings.kits_body != blank -%}
           <div class="dk__block-head" data-reveal>
             {%- if section.settings.kits_headline != blank -%}
-              <h3 class="dk__h3">{{ section.settings.kits_headline }}</h3>
+              <h2 class="dk__h3">{{ section.settings.kits_headline }}</h2>
             {%- endif -%}
             {%- if section.settings.kits_body != blank -%}
               <div class="dk__block-body">{{ section.settings.kits_body }}</div>
@@ -182,7 +182,7 @@
 
               <div class="dk__kit-body">
                 {%- if block.settings.name != blank -%}
-                  <h4 class="dk__kit-name">{{ block.settings.name }}</h4>
+                  <h3 class="dk__kit-name">{{ block.settings.name }}</h3>
                 {%- endif -%}
 
                 {%- if block.settings.subtitle != blank -%}
@@ -234,7 +234,7 @@
     {%- if section.settings.closing_headline != blank or section.settings.closing_body != blank -%}
       <section class="dk__closing" data-reveal>
         {%- if section.settings.closing_headline != blank -%}
-          <h3 class="dk__closing-title">{{ section.settings.closing_headline }}</h3>
+          <h2 class="dk__closing-title">{{ section.settings.closing_headline }}</h2>
         {%- endif -%}
         {%- if section.settings.closing_body != blank -%}
           <div class="dk__closing-body">{{ section.settings.closing_body }}</div>

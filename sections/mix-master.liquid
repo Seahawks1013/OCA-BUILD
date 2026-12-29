@@ -115,7 +115,7 @@
         {%- if section.settings.gallery_headline != blank or section.settings.gallery_body != blank -%}
           <div class="mm__block-head" data-reveal>
             {%- if section.settings.gallery_headline != blank -%}
-              <h3 class="mm__h3">{{ section.settings.gallery_headline }}</h3>
+              <h2 class="mm__h3">{{ section.settings.gallery_headline }}</h2>
             {%- endif -%}
             {%- if section.settings.gallery_body != blank -%}
               <div class="mm__block-body">{{ section.settings.gallery_body }}</div>
@@ -157,7 +157,7 @@
       <section class="mm__block mm__credits">
         <div class="mm__block-head" data-reveal>
           {%- if section.settings.credits_headline != blank -%}
-            <h3 class="mm__h3">{{ section.settings.credits_headline }}</h3>
+            <h2 class="mm__h3">{{ section.settings.credits_headline }}</h2>
           {%- endif -%}
           {%- if section.settings.credits_body != blank -%}
             <div class="mm__block-body">{{ section.settings.credits_body }}</div>
@@ -289,7 +289,7 @@
         {%- if section.settings.spotify_headline != blank or section.settings.spotify_body != blank -%}
           <div class="mm__block-head" data-reveal>
             {%- if section.settings.spotify_headline != blank -%}
-              <h3 class="mm__h3">{{ section.settings.spotify_headline }}</h3>
+              <h2 class="mm__h3">{{ section.settings.spotify_headline }}</h2>
             {%- endif -%}
             {%- if section.settings.spotify_body != blank -%}
               <div class="mm__block-body">{{ section.settings.spotify_body }}</div>
@@ -318,7 +318,7 @@
         {%- if section.settings.plans_headline != blank or section.settings.plans_body != blank -%}
           <div class="mm__block-head" data-reveal>
             {%- if section.settings.plans_headline != blank -%}
-              <h3 class="mm__h3">{{ section.settings.plans_headline }}</h3>
+              <h2 class="mm__h3">{{ section.settings.plans_headline }}</h2>
             {%- endif -%}
             {%- if section.settings.plans_body != blank -%}
               <div class="mm__block-body">{{ section.settings.plans_body }}</div>
@@ -358,7 +358,7 @@
                     <p class="mm__card-kicker">{{ block.settings.kicker }}</p>
                   {%- endif -%}
                   {%- if block.settings.name != blank -%}
-                    <h4 class="mm__card-title">{{ block.settings.name }}</h4>
+                    <h3 class="mm__card-title">{{ block.settings.name }}</h3>
                   {%- endif -%}
                 </div>
 
@@ -420,7 +420,7 @@
       <section class="mm__block">
         <div class="mm__block-head" data-reveal>
           {%- if section.settings.process_headline != blank -%}
-            <h3 class="mm__h3">{{ section.settings.process_headline }}</h3>
+            <h2 class="mm__h3">{{ section.settings.process_headline }}</h2>
           {%- endif -%}
           {%- if section.settings.process_body != blank -%}
             <div class="mm__block-body">{{ section.settings.process_body }}</div>
@@ -435,7 +435,7 @@
             <li class="mm__step" data-reveal style="--d:{{ pi | times: 90 }}ms" {{ block.shopify_attributes }}>
               <span class="mm__step-num">{{ block.settings.number | default: pi }}</span>
               {%- if block.settings.title != blank -%}
-                <h4 class="mm__step-title">{{ block.settings.title }}</h4>
+                <h3 class="mm__step-title">{{ block.settings.title }}</h3>
               {%- endif -%}
               {%- if block.settings.text != blank -%}
                 <p class="mm__step-text">{{ block.settings.text }}</p>

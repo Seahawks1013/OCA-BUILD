@@ -58,7 +58,7 @@
     <div class="page-wrapper">
       <div id="header-group">
         {%- comment -%} Announcement rotator — self-contained, edit the text below {%- endcomment -%}
-        <div class="arot" id="arot">
+        <div class="arot" id="arot" role="region" aria-label="{{ 'oca.announcements' | t }}">
           <span class="arot__glow" aria-hidden="true"></span>
           <div class="arot__inner">
             <button class="arot__arrow" type="button" id="arot-prev" aria-label="{{ 'oca.announce_prev' | t }}">
