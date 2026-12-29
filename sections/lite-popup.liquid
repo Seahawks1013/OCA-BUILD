@@ -21,6 +21,10 @@
   if customer and customer.accepts_marketing and section.settings.hide_for_subscribers
     assign lp_show = false
   endif
+  assign lp_lang = request.locale.iso_code | slice: 0, 2
+  if section.settings.english_only and lp_lang != 'en'
+    assign lp_show = false
+  endif
 -%}
 
 {%- if lp_show or request.design_mode -%}
@@ -128,7 +132,7 @@
       connectedCallback() {
         this.dialog = this.querySelector('dialog');
         if (!this.dialog) return;
-        this.KEY = 'oca-lite-popup';
+        this.KEY = 'oca-guide-popup';
         const state = this.dialog.dataset.state;
 
         this.querySelectorAll('[data-lp-close]').forEach((b) => b.addEventListener('click', () => this.dialog.close()));
@@ -494,10 +498,11 @@
     { "type": "range", "id": "delay", "label": "Delay before showing", "min": 0, "max": 30, "step": 1, "unit": "s", "default": 6 },
     { "type": "range", "id": "dismiss_days", "label": "Hide after closing for", "min": 1, "max": 30, "step": 1, "unit": "d", "default": 7 },
     { "type": "checkbox", "id": "hide_for_subscribers", "label": "Hide for logged-in subscribers", "default": true },
+    { "type": "checkbox", "id": "english_only", "label": "Show on the English site only", "default": true },
     { "type": "header", "content": "Offer" },
     { "type": "image_picker", "id": "image", "label": "Background image (optional)" },
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free vocal chain" },
-    { "type": "text", "id": "headline", "label": "Headline", "default": "Get the Gabe Chain (Lite) free" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free PDF guide" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "Get our free recording tips guide" },
     {
       "type": "richtext",
       "id": "body",

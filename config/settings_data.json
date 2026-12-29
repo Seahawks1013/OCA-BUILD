@@ -115,10 +115,12 @@
       "lite-popup": {
         "type": "lite-popup",
         "settings": {
+          "delay": 3,
+          "english_only": true,
           "eyebrow": "Free PDF guide",
-          "headline": "Record pro vocals anywhere",
-          "body": "<p>Drop your email and we'll send you our free recording guide, plus <strong>10% off</strong> your first order.</p>",
-          "button_label": "Send it",
+          "headline": "Get our free recording tips guide",
+          "body": "<p>Drop your email and we'll send you our free recording tips guide, plus <strong>10% off</strong> your first order.</p>",
+          "button_label": "Send me the guide",
           "fine_print": "By signing up you agree to get emails from OneClickAudio. Unsubscribe anytime.",
           "success_headline": "Check your inbox",
           "success_body": "<p>Your Record Anywhere guide and discount code are on the way. Don't see it in a few minutes? Check your spam or promotions folder.</p>",
