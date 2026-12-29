@@ -141,55 +141,6 @@
             "preset_audio": "Bandit_WET.wav"
           }
         },
-        "preset_YeGy4Q": {
-          "type": "preset",
-          "settings": {
-            "eyebrow": "the vocal chain of..",
-            "title": "OVI WOOD",
-            "subline": "& it works in any DAW...",
-            "product": "ovi-wood-preset",
-            "image": "shopify://shop_images/Gemini_Generated_Image_o1p5t5o1p5t5o1p5.jpg",
-            "button_link": "",
-            "raw_audio": "OVI_WOOD_RTYC_Beat_Tuned_Dry.mp3",
-            "preset_audio": "OVI_WOOD_RTYC_Beat_Mixed.wav"
-          }
-        },
-        "preset_EdDVJM": {
-          "type": "preset",
-          "settings": {
-            "eyebrow": "the official",
-            "title": "DRAKE PRESET",
-            "subline": "& it works in any DAW...",
-            "product": "the-drake-preset",
-            "button_link": "",
-            "raw_audio": "",
-            "preset_audio": ""
-          }
-        },
-        "preset_ygHCRn": {
-          "type": "preset",
-          "settings": {
-            "eyebrow": "the complete",
-            "title": "NETTSPEND VOCAL PRESET",
-            "subline": "& it works in any DAW...",
-            "product": "the-nettspend-preset",
-            "button_link": "",
-            "raw_audio": "",
-            "preset_audio": ""
-          }
-        },
-        "preset_pWrpWA": {
-          "type": "preset",
-          "settings": {
-            "eyebrow": "sound like",
-            "title": "THE KID LAROI",
-            "subline": "& it works in any DAW...",
-            "product": "the-kid-laroi-preset",
-            "button_link": "",
-            "raw_audio": "",
-            "preset_audio": ""
-          }
-        },
         "daw_KaAM4B": {
           "type": "daw",
           "settings": {
@@ -213,14 +164,23 @@
           "settings": {
             "name": "Pro Tools"
           }
+        },
+        "preset_jaydes": {
+          "type": "preset",
+          "settings": {
+            "eyebrow": "the lo-fi",
+            "title": "JAYDES LO-FI",
+            "subline": "& it works in any DAW...",
+            "product": "the-jaydes-lo-fi-preset",
+            "button_link": "",
+            "raw_audio": "",
+            "preset_audio": ""
+          }
         }
       },
       "block_order": [
         "preset_cECjh8",
-        "preset_YeGy4Q",
-        "preset_EdDVJM",
-        "preset_ygHCRn",
-        "preset_pWrpWA",
+        "preset_jaydes",
         "daw_KaAM4B",
         "daw_qFWjzC",
         "daw_rq63tK",
