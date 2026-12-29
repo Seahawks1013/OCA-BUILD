@@ -32,6 +32,7 @@
   class="lp"
   data-delay="{{ section.settings.delay | times: 1000 }}"
   data-dismiss-days="{{ section.settings.dismiss_days }}"
+  {% if section.settings.after_signup_product != blank %}data-next="{{ section.settings.after_signup_product.url }}"{% endif %}
   {% if request.design_mode %}data-design-mode{% endif %}
   style="
     --lp-bg: {{ section.settings.background_color }};
@@ -54,7 +55,7 @@
     <dialog
       class="lp__dialog"
       closedby="any"
-      aria-labelledby="LitePopupTitle-{{ section.id }}"
+      aria-labelledby="{% if lp_state == 'success' %}LitePopupDone{% else %}LitePopupTitle{% endif %}-{{ section.id }}"
       data-state="{{ lp_state }}"
     >
       <button type="button" class="lp__close" data-lp-close aria-label="{{ 'oca.close' | t }}">
@@ -81,45 +82,47 @@
 
         {%- comment -%} ---------- right: form / success ---------- {%- endcomment -%}
         <div class="lp__body">
-          {%- if lp_state == 'success' -%}
+          <div class="lp__view lp__view--success">
             <p class="lp__eyebrow">{{ 'oca.popup_youre_in' | t }}</p>
-            <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.success_headline }}</h2>
+            <h2 class="lp__headline" id="LitePopupDone-{{ section.id }}">{{ section.settings.success_headline }}</h2>
             <div class="lp__lede">{{ section.settings.success_body }}</div>
             <button type="button" class="lp__btn" data-lp-close>{{ section.settings.success_button }}</button>
-          {%- else -%}
-            <p class="lp__eyebrow">{{ section.settings.eyebrow }}</p>
-            <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.headline }}</h2>
-            <div class="lp__lede">{{ section.settings.body }}</div>
-
-            <input type="hidden" name="contact[accepts_marketing]" value="true">
-
-            <input type="hidden" name="contact[tags]" value="newsletter,recording-guide">
-
-            <label class="lp__label" for="LitePopupEmail-{{ section.id }}">{{ 'oca.popup_email' | t }}</label>
-            <div class="lp__row">
-              <input
-                class="lp__input"
-                id="LitePopupEmail-{{ section.id }}"
-                type="email"
-                name="contact[email]"
-                autocomplete="email"
-                autocapitalize="off"
-                spellcheck="false"
-                placeholder="you@email.com"
-                required
-                {% if lp_state == 'error' %}aria-invalid="true" aria-describedby="LitePopupError-{{ section.id }}"{% endif %}
-              >
-              <button type="submit" class="lp__btn">{{ section.settings.button_label }}</button>
-            </div>
-
-            {%- if lp_state == 'error' -%}
-              <p class="lp__error" id="LitePopupError-{{ section.id }}" role="alert">
-                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
-              </p>
-            {%- endif -%}
-
-            <p class="lp__fine">{{ section.settings.fine_print }}</p>
-          {%- endif -%}
+          </div>
+          <div class="lp__view lp__view--form">
+              <p class="lp__eyebrow">{{ section.settings.eyebrow }}</p>
+              <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.headline }}</h2>
+              <div class="lp__lede">{{ section.settings.body }}</div>
+  
+              <input type="hidden" name="contact[accepts_marketing]" value="true">
+  
+              <input type="hidden" name="contact[tags]" value="newsletter,recording-guide">
+  
+              <label class="lp__label" for="LitePopupEmail-{{ section.id }}">{{ 'oca.popup_email' | t }}</label>
+              <div class="lp__row">
+                <input
+                  class="lp__input"
+                  id="LitePopupEmail-{{ section.id }}"
+                  type="email"
+                  name="contact[email]"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="you@email.com"
+                  required
+                  {% if lp_state == 'error' %}aria-invalid="true" aria-describedby="LitePopupError-{{ section.id }}"{% endif %}
+                >
+                <button type="submit" class="lp__btn">{{ section.settings.button_label }}</button>
+              </div>
+  
+              {%- if lp_state == 'error' -%}
+                <p class="lp__error" id="LitePopupError-{{ section.id }}" role="alert" data-lp-error>
+                  {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+                </p>
+              {%- endif -%}
+  
+              <p class="lp__fine">{{ section.settings.fine_print }}</p>
+              <p class="lp__error" role="alert" data-lp-live-error hidden></p>
+          </div>
         </div>
       </div>
     </dialog>
@@ -149,9 +152,20 @@
         }
 
         const form = this.querySelector('form');
-        form?.addEventListener('submit', () => this.remember('subscribed'));
+        form?.addEventListener('submit', (e) => this.submit(e, form));
 
-        // After a post the page reloads: show the result right away
+        // Arrived here right after signing up (sent from the popup on another page)
+        const params = new URLSearchParams(location.search);
+        if (params.get('guide') === 'sent') {
+          params.delete('guide');
+          const q = params.toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+          this.remember('subscribed');
+          this.showSuccess();
+          return;
+        }
+
+        // After a normal (non-JS) post the page reloads: show the result right away
         if (state === 'success' || state === 'error') {
           if (state === 'success') this.remember('subscribed');
           this.open();
@@ -165,6 +179,47 @@
 
       open() {
         if (!this.dialog.open) this.dialog.showModal();
+      }
+
+      showSuccess() {
+        this.dialog.dataset.state = 'success';
+        this.dialog.setAttribute('aria-labelledby', this.dialog.querySelector('.lp__view--success .lp__headline')?.id || '');
+        this.open();
+      }
+
+      // Send the signup in the background so the page doesn't reload and jump to the
+      // bottom, then take the visitor to the featured product with the "check your inbox" message.
+      async submit(e, form) {
+        if (form.dataset.native) { this.remember('subscribed'); return; }
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const live = form.querySelector('[data-lp-live-error]');
+        if (btn) btn.disabled = true;
+        if (live) live.hidden = true;
+        const fallback = () => { form.dataset.native = '1'; form.requestSubmit ? form.requestSubmit() : form.submit(); };
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'text/html' } });
+          if (!res.ok || /\/challenge/.test(res.url)) return fallback();
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const err = doc.querySelector('lite-popup [data-lp-error]');
+          if (err) {
+            if (live) { live.textContent = err.textContent.trim(); live.hidden = false; }
+            if (btn) btn.disabled = false;
+            return;
+          }
+          const ok = /customer_posted=true/.test(res.url) || doc.querySelector('lite-popup dialog[data-state="success"]');
+          if (!ok) return fallback();
+          this.remember('subscribed');
+          const next = this.dataset.next;
+          if (next && location.pathname !== next) {
+            location.assign(next + (next.includes('?') ? '&' : '?') + 'guide=sent');
+          } else {
+            this.showSuccess();
+          }
+        } catch (err) {
+          fallback();
+        }
       }
 
       remember(kind) {
@@ -202,6 +257,9 @@
 {%- endif -%}
 
 {% stylesheet %}
+  .lp__dialog[data-state="success"] .lp__view--form,
+  .lp__dialog:not([data-state="success"]) .lp__view--success { display: none; }
+  .lp__btn:disabled { opacity: 0.6; cursor: progress; }
   .lp__dialog {
     width: min(860px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
@@ -458,7 +516,9 @@
   .lp__btn:hover { background: var(--lp-accent, #1242fd); transform: translateY(-2px); }
   .lp__btn:focus-visible { outline: 2px solid var(--lp-accent, #1242fd); outline-offset: 3px; }
 
-  .lp__body > .lp__btn { align-self: flex-start; }
+  .lp__view { display: flex; flex-direction: column; }
+  .lp__body > .lp__btn,
+  .lp__view > .lp__btn { align-self: flex-start; }
 
   .lp__error { margin: 0.7rem 0 0; font-size: 13px; color: #d93025; }
 
@@ -500,6 +560,7 @@
     { "type": "range", "id": "dismiss_days", "label": "Hide after closing for", "min": 1, "max": 30, "step": 1, "unit": "d", "default": 7 },
     { "type": "checkbox", "id": "hide_for_subscribers", "label": "Hide for logged-in subscribers", "default": true },
     { "type": "checkbox", "id": "english_only", "label": "Show on the English site only", "default": true },
+    { "type": "product", "id": "after_signup_product", "label": "Product to open after signup", "info": "After someone signs up, they're taken to this product with a \"check your inbox\" message. Leave empty to stay on the same page." },
     { "type": "header", "content": "Offer" },
     { "type": "image_picker", "id": "image", "label": "Background image (optional)" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free PDF guide" },

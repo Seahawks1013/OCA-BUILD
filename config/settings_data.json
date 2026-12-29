@@ -117,6 +117,7 @@
         "settings": {
           "delay": 3,
           "english_only": true,
+          "after_signup_product": "gabe-chain",
           "eyebrow": "Free PDF guide",
           "headline": "Get our free recording tips guide",
           "body": "<p>Drop your email and we'll send you our free recording tips guide, plus <strong>10% off</strong> your first order.</p>",
