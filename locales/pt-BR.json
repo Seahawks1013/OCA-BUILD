@@ -379,6 +379,16 @@
     "prev_credits": "Créditos anteriores",
     "next_credits": "Próximos créditos",
     "play_clip": "Tocar clipe",
-    "video": "Vídeo"
+    "video": "Vídeo",
+    "footer_eyebrow": "Fique por dentro",
+    "footer_headline": "Novidades em primeira mão.",
+    "footer_subtext": "Presets novos, drops grátis e ofertas pra produtores. Direto no seu e-mail, sem spam.",
+    "footer_button_label": "Inscrever-se",
+    "footer_success_text": "Tudo certo. Fique de olho no seu e-mail.",
+    "footer_tagline": "Arraste. Solte. Som profissional. Presets vocais e kits de som para artistas independentes.",
+    "footer_shop_heading": "Loja",
+    "footer_help_heading": "Ajuda",
+    "footer_legal_heading": "Legal",
+    "footer_bar_text": "Entrega digital instantânea."
   }
 }

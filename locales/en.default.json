@@ -381,6 +381,16 @@
     "prev_credits": "Previous credits",
     "next_credits": "Next credits",
     "play_clip": "Play clip",
-    "video": "Video"
+    "video": "Video",
+    "footer_eyebrow": "Stay in the loop",
+    "footer_headline": "Sound pro first.",
+    "footer_subtext": "New presets, free drops and producer deals. Straight to your inbox, no spam.",
+    "footer_button_label": "Sign up",
+    "footer_success_text": "You're in. Watch your inbox.",
+    "footer_tagline": "Drag. Drop. Sound Pro. Vocal presets and sound kits for independent artists.",
+    "footer_shop_heading": "Shop",
+    "footer_help_heading": "Help",
+    "footer_legal_heading": "Legal",
+    "footer_bar_text": "Instant digital delivery."
   }
 }

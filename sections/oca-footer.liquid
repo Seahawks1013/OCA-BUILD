@@ -1,3 +1,46 @@
+{%- liquid
+  # Footer copy falls back to the locale files (translated per language) unless set in the editor
+  assign ocf_eyebrow = 'oca.footer_eyebrow' | t
+  if section.settings.eyebrow != blank
+    assign ocf_eyebrow = section.settings.eyebrow
+  endif
+  assign ocf_headline = 'oca.footer_headline' | t
+  if section.settings.headline != blank
+    assign ocf_headline = section.settings.headline
+  endif
+  assign ocf_subtext = 'oca.footer_subtext' | t
+  if section.settings.subtext != blank
+    assign ocf_subtext = section.settings.subtext
+  endif
+  assign ocf_button_label = 'oca.footer_button_label' | t
+  if section.settings.button_label != blank
+    assign ocf_button_label = section.settings.button_label
+  endif
+  assign ocf_success_text = 'oca.footer_success_text' | t
+  if section.settings.success_text != blank
+    assign ocf_success_text = section.settings.success_text
+  endif
+  assign ocf_tagline = 'oca.footer_tagline' | t
+  if section.settings.tagline != blank
+    assign ocf_tagline = section.settings.tagline
+  endif
+  assign ocf_shop_heading = 'oca.footer_shop_heading' | t
+  if section.settings.shop_heading != blank
+    assign ocf_shop_heading = section.settings.shop_heading
+  endif
+  assign ocf_help_heading = 'oca.footer_help_heading' | t
+  if section.settings.help_heading != blank
+    assign ocf_help_heading = section.settings.help_heading
+  endif
+  assign ocf_legal_heading = 'oca.footer_legal_heading' | t
+  if section.settings.legal_heading != blank
+    assign ocf_legal_heading = section.settings.legal_heading
+  endif
+  assign ocf_bar_text = 'oca.footer_bar_text' | t
+  if section.settings.bar_text != blank
+    assign ocf_bar_text = section.settings.bar_text
+  endif
+-%}
 {%- comment -%}
   OneClickAudio footer
   Dark footer in the same visual language as the Vocal Presets / Sound Kits pages:
@@ -29,14 +72,14 @@
     {%- comment -%} ---------- sign-up callout ---------- {%- endcomment -%}
     <div class="ocf__cta">
       <div class="ocf__cta-copy">
-        {%- if section.settings.eyebrow != blank -%}
-          <p class="ocf__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- if ocf_eyebrow != blank -%}
+          <p class="ocf__eyebrow">{{ ocf_eyebrow }}</p>
         {%- endif -%}
-        {%- if section.settings.headline != blank -%}
-          <h2 class="ocf__headline">{{ section.settings.headline }}</h2>
+        {%- if ocf_headline != blank -%}
+          <h2 class="ocf__headline">{{ ocf_headline }}</h2>
         {%- endif -%}
-        {%- if section.settings.subtext != blank -%}
-          <p class="ocf__sub">{{ section.settings.subtext }}</p>
+        {%- if ocf_subtext != blank -%}
+          <p class="ocf__sub">{{ ocf_subtext }}</p>
         {%- endif -%}
       </div>
 
@@ -44,7 +87,7 @@
         {%- form 'customer', id: 'OcfSignup', class: 'ocf__form' -%}
           <input type="hidden" name="contact[tags]" value="newsletter">
           {%- if form.posted_successfully? -%}
-            <p class="ocf__form-msg ocf__form-msg--ok" role="status">{{ section.settings.success_text }}</p>
+            <p class="ocf__form-msg ocf__form-msg--ok" role="status">{{ ocf_success_text }}</p>
           {%- else -%}
             <label class="ocf__visually-hidden" for="OcfSignupEmail">{{ 'oca.email_address' | t }}</label>
             <div class="ocf__field">
@@ -61,7 +104,7 @@
                 {% if form.errors %}aria-invalid="true" aria-describedby="OcfSignupError"{% endif %}
               >
               <button class="ocf__submit" type="submit">
-                <span>{{ section.settings.button_label }}</span>
+                <span>{{ ocf_button_label }}</span>
                 <span class="ocf__submit-arrow" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
@@ -87,8 +130,8 @@
             <span class="ocf__logo-text">{{ shop.name }}</span>
           {%- endif -%}
         </a>
-        {%- if section.settings.tagline != blank -%}
-          <p class="ocf__tagline">{{ section.settings.tagline }}</p>
+        {%- if ocf_tagline != blank -%}
+          <p class="ocf__tagline">{{ ocf_tagline }}</p>
         {%- endif -%}
 
         {%- if has_social -%}
@@ -123,8 +166,8 @@
       </div>
 
       {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
-        <nav class="ocf__col" aria-label="{{ section.settings.shop_heading | escape }}">
-          <h3 class="ocf__col-title">{{ section.settings.shop_heading }}</h3>
+        <nav class="ocf__col" aria-label="{{ ocf_shop_heading | escape }}">
+          <h3 class="ocf__col-title">{{ ocf_shop_heading }}</h3>
           <ul class="ocf__links" role="list">
             {%- for link in shop_menu.links -%}
               <li><a class="ocf__link" href="{{ link.url }}">{{ link.title }}</a></li>
@@ -133,8 +176,8 @@
         </nav>
       {%- endif -%}
 
-      <nav class="ocf__col" aria-label="{{ section.settings.help_heading | escape }}">
-        <h3 class="ocf__col-title">{{ section.settings.help_heading }}</h3>
+      <nav class="ocf__col" aria-label="{{ ocf_help_heading | escape }}">
+        <h3 class="ocf__col-title">{{ ocf_help_heading }}</h3>
         <ul class="ocf__links" role="list">
           {%- if section.settings.contact_link != blank -%}
             <li><a class="ocf__link" href="{{ section.settings.contact_link }}">{{ 'oca.contact' | t }}</a></li>
@@ -150,8 +193,8 @@
         </ul>
       </nav>
 
-      <nav class="ocf__col" aria-label="{{ section.settings.legal_heading | escape }}">
-        <h3 class="ocf__col-title">{{ section.settings.legal_heading }}</h3>
+      <nav class="ocf__col" aria-label="{{ ocf_legal_heading | escape }}">
+        <h3 class="ocf__col-title">{{ ocf_legal_heading }}</h3>
         <ul class="ocf__links" role="list">
           {%- for policy in shop.policies -%}
             {%- if policy.title == blank -%}{%- continue -%}{%- endif -%}
@@ -163,7 +206,7 @@
 
     {%- comment -%} ---------- bottom bar ---------- {%- endcomment -%}
     <div class="ocf__bar">
-      <p class="ocf__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.bar_text }}</p>
+      <p class="ocf__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ ocf_bar_text }}</p>
       {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
         <ul class="ocf__pay" role="list" aria-label="{{ 'oca.payment_methods' | t }}">
           {%- for type in shop.enabled_payment_types -%}
@@ -535,40 +578,192 @@
   "name": "OneClickAudio footer",
   "tag": "div",
   "class": "oca-footer-wrapper",
-  "enabled_on": { "groups": ["footer"] },
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  },
   "settings": [
-    { "type": "header", "content": "Sign-up callout" },
-    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Stay in the loop" },
-    { "type": "text", "id": "headline", "label": "Headline", "default": "Sound pro first." },
-    { "type": "text", "id": "subtext", "label": "Text", "default": "New presets, free drops and producer deals. Straight to your inbox, no spam." },
-    { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "you@email.com" },
-    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
-    { "type": "text", "id": "success_text", "label": "Thank-you message", "default": "You're in. Watch your inbox." },
-    { "type": "header", "content": "Brand" },
-    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Drag. Drop. Sound Pro. Vocal presets and sound kits for independent artists." },
-    { "type": "url", "id": "instagram_url", "label": "Instagram" },
-    { "type": "url", "id": "tiktok_url", "label": "TikTok" },
-    { "type": "url", "id": "youtube_url", "label": "YouTube" },
-    { "type": "url", "id": "spotify_url", "label": "Spotify" },
-    { "type": "url", "id": "x_url", "label": "X" },
-    { "type": "header", "content": "Columns" },
-    { "type": "text", "id": "shop_heading", "label": "Column 1 title", "default": "Shop" },
-    { "type": "link_list", "id": "shop_menu", "label": "Column 1 menu", "default": "main-menu" },
-    { "type": "text", "id": "help_heading", "label": "Column 2 title", "default": "Help" },
-    { "type": "url", "id": "contact_link", "label": "Contact link" },
-    { "type": "link_list", "id": "help_menu", "label": "Column 2 menu", "default": "footer" },
-    { "type": "checkbox", "id": "show_email", "label": "Show store email", "default": true },
-    { "type": "text", "id": "legal_heading", "label": "Column 3 title", "default": "Legal", "info": "Lists your store policies automatically." },
-    { "type": "header", "content": "Bottom" },
-    { "type": "text", "id": "bar_text", "label": "Text after copyright", "default": "Instant digital delivery." },
-    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
-    { "type": "text", "id": "wordmark", "label": "Big wordmark", "default": "oneclickaudio", "info": "Oversized faded text at the very bottom. Leave empty to hide." },
-    { "type": "header", "content": "Colour & layout" },
-    { "type": "color", "id": "background_color", "label": "Background", "default": "#0a0e26" },
-    { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" },
-    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#1242fd" },
-    { "type": "range", "id": "max_width", "label": "Content width", "min": 900, "max": 1600, "step": 20, "unit": "px", "default": 1160 }
+    {
+      "type": "header",
+      "content": "Sign-up callout"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Text",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder",
+      "default": "you@email.com"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "Thank-you message",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "tiktok_url",
+      "label": "TikTok"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube"
+    },
+    {
+      "type": "url",
+      "id": "spotify_url",
+      "label": "Spotify"
+    },
+    {
+      "type": "url",
+      "id": "x_url",
+      "label": "X"
+    },
+    {
+      "type": "header",
+      "content": "Columns"
+    },
+    {
+      "type": "text",
+      "id": "shop_heading",
+      "label": "Column 1 title",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Column 1 menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Column 2 title",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact link"
+    },
+    {
+      "type": "link_list",
+      "id": "help_menu",
+      "label": "Column 2 menu",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_email",
+      "label": "Show store email",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "legal_heading",
+      "label": "Column 3 title",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "header",
+      "content": "Bottom"
+    },
+    {
+      "type": "text",
+      "id": "bar_text",
+      "label": "Text after copyright",
+      "info": "Leave blank to use the translated default for each language."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Big wordmark",
+      "default": "oneclickaudio",
+      "info": "Oversized faded text at the very bottom. Leave empty to hide."
+    },
+    {
+      "type": "header",
+      "content": "Colour & layout"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#0a0e26"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#1242fd"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1160
+    }
   ],
-  "presets": [{ "name": "OneClickAudio footer" }]
+  "presets": [
+    {
+      "name": "OneClickAudio footer"
+    }
+  ]
 }
 {% endschema %}
