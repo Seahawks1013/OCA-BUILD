@@ -206,7 +206,7 @@
 
     {%- comment -%} ---------- bottom bar ---------- {%- endcomment -%}
     <div class="ocf__bar">
-      <p class="ocf__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ ocf_bar_text }}</p>
+      <p class="ocf__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }} LLC. {{ ocf_bar_text }}</p>
       {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
         <ul class="ocf__pay" role="list" aria-label="{{ 'oca.payment_methods' | t }}">
           {%- for type in shop.enabled_payment_types -%}
