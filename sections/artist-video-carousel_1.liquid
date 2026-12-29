@@ -106,7 +106,7 @@
             {% if block.settings.artist != blank %}
               aria-label="Play clip: {{ block.settings.artist | escape }}"
             {% else %}
-              aria-label="Play clip"
+              aria-label="{{ 'oca.play_clip' | t }}"
             {% endif %}
           >
             <span class="avc__thumb">
@@ -198,8 +198,8 @@
     </ul>
   </div>
 
-  <dialog class="avc__dialog" data-avc-dialog aria-label="Video">
-    <button class="avc__close" type="button" data-avc-close aria-label="Close">
+  <dialog class="avc__dialog" data-avc-dialog aria-label="{{ 'oca.video' | t }}">
+    <button class="avc__close" type="button" data-avc-close aria-label="{{ 'oca.close' | t }}">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>

@@ -222,7 +222,17 @@
         "instagram_url": "https://www.instagram.com/oneclickaudio",
         "contact_link": "shopify://pages/contact",
         "shop_menu": "main-menu",
-        "help_menu": "footer"
+        "help_menu": "footer",
+        "eyebrow": "Stay in the loop",
+        "headline": "Sound pro first.",
+        "subtext": "New presets, free drops and producer deals. Straight to your inbox, no spam.",
+        "button_label": "Sign up",
+        "success_text": "You're in. Watch your inbox.",
+        "tagline": "Drag. Drop. Sound Pro. Vocal presets and sound kits for independent artists.",
+        "shop_heading": "Shop",
+        "help_heading": "Help",
+        "legal_heading": "Legal",
+        "bar_text": "Instant digital delivery."
       }
     }
   },

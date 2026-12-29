@@ -46,7 +46,7 @@
           {%- if form.posted_successfully? -%}
             <p class="ocf__form-msg ocf__form-msg--ok" role="status">{{ section.settings.success_text }}</p>
           {%- else -%}
-            <label class="ocf__visually-hidden" for="OcfSignupEmail">Email address</label>
+            <label class="ocf__visually-hidden" for="OcfSignupEmail">{{ 'oca.email_address' | t }}</label>
             <div class="ocf__field">
               <input
                 id="OcfSignupEmail"
@@ -137,7 +137,7 @@
         <h3 class="ocf__col-title">{{ section.settings.help_heading }}</h3>
         <ul class="ocf__links" role="list">
           {%- if section.settings.contact_link != blank -%}
-            <li><a class="ocf__link" href="{{ section.settings.contact_link }}">Contact</a></li>
+            <li><a class="ocf__link" href="{{ section.settings.contact_link }}">{{ 'oca.contact' | t }}</a></li>
           {%- endif -%}
           {%- if help_menu != blank -%}
             {%- for link in help_menu.links -%}
@@ -145,7 +145,7 @@
             {%- endfor -%}
           {%- endif -%}
           {%- if section.settings.show_email and shop.email != blank -%}
-            <li><a class="ocf__link ocf__link--email" href="mailto:{{ shop.email }}"><span class="ocf__email-full">{{ shop.email }}</span><span class="ocf__email-short">Email us</span></a></li>
+            <li><a class="ocf__link ocf__link--email" href="mailto:{{ shop.email }}"><span class="ocf__email-full">{{ shop.email }}</span><span class="ocf__email-short">{{ 'oca.email_us' | t }}</span></a></li>
           {%- endif -%}
         </ul>
       </nav>
@@ -165,7 +165,7 @@
     <div class="ocf__bar">
       <p class="ocf__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.bar_text }}</p>
       {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
-        <ul class="ocf__pay" role="list" aria-label="Payment methods">
+        <ul class="ocf__pay" role="list" aria-label="{{ 'oca.payment_methods' | t }}">
           {%- for type in shop.enabled_payment_types -%}
             <li>{{ type | payment_type_svg_tag: class: 'ocf__pay-icon' }}</li>
           {%- endfor -%}

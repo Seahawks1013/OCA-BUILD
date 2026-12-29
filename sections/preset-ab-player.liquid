@@ -47,10 +47,10 @@
   <div class="pab__inner">
     <div class="pab__stage">
       {%- if preset_count > 1 -%}
-        <button class="pab__nav pab__nav--prev" type="button" data-pab-prev aria-label="Previous preset">
+        <button class="pab__nav pab__nav--prev" type="button" data-pab-prev aria-label="{{ 'oca.prev_preset' | t }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="pab__nav pab__nav--next" type="button" data-pab-next aria-label="Next preset">
+        <button class="pab__nav pab__nav--next" type="button" data-pab-next aria-label="{{ 'oca.next_preset' | t }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       {%- endif -%}
@@ -128,7 +128,7 @@
 
             <div class="pab__panel">
               <div class="pab__row pab__row--main">
-                <button class="pab__play" type="button" data-pab-play aria-label="Play">
+                <button class="pab__play" type="button" data-pab-play aria-label="{{ 'oca.play' | t }}">
                   <svg class="pab__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
                   <svg class="pab__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
                 </button>
@@ -138,7 +138,7 @@
                   data-pab-wave
                   role="slider"
                   tabindex="0"
-                  aria-label="Seek"
+                  aria-label="{{ 'oca.seek' | t }}"
                   aria-valuemin="0"
                   aria-valuemax="100"
                   aria-valuenow="0"
@@ -218,11 +218,11 @@
 
     {%- if preset_count > 1 -%}
       <div class="pab__browse">
-        <button class="pab__browse-nav" type="button" data-pab-thumbs-prev aria-label="Scroll presets left">
+        <button class="pab__browse-nav" type="button" data-pab-thumbs-prev aria-label="{{ 'oca.scroll_left' | t }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
-        <ul class="pab__thumbs" data-pab-thumbs role="tablist" aria-label="Choose a preset">
+        <ul class="pab__thumbs" data-pab-thumbs role="tablist" aria-label="{{ 'oca.choose_preset' | t }}">
           {%- assign t_index = 0 -%}
           {%- for block in section.blocks -%}
             {%- if block.type != 'preset' -%}{%- continue -%}{%- endif -%}
@@ -259,7 +259,7 @@
           {%- endfor -%}
         </ul>
 
-        <button class="pab__browse-nav" type="button" data-pab-thumbs-next aria-label="Scroll presets right">
+        <button class="pab__browse-nav" type="button" data-pab-thumbs-next aria-label="{{ 'oca.scroll_right' | t }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>

@@ -84,7 +84,7 @@
           <span class="mm__ig-text">
             {{- section.settings.instagram_label | default: 'Follow on Instagram' -}}
           </span>
-          <span class="mm__sr">(opens in a new tab)</span>
+          <span class="mm__sr">{{ 'oca.opens_new_tab' | t }}</span>
         </a>
       {%- endif -%}
 
@@ -181,7 +181,7 @@
             class="mm__reel-arrow mm__reel-arrow--prev"
             type="button"
             data-mm-reel-prev
-            aria-label="Previous credits"
+            aria-label="{{ 'oca.prev_credits' | t }}"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -231,7 +231,7 @@
             class="mm__reel-arrow mm__reel-arrow--next"
             type="button"
             data-mm-reel-next
-            aria-label="Next credits"
+            aria-label="{{ 'oca.next_credits' | t }}"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>

@@ -53,7 +53,7 @@
       aria-labelledby="LitePopupTitle-{{ section.id }}"
       data-state="{{ lp_state }}"
     >
-      <button type="button" class="lp__close" data-lp-close aria-label="Close">
+      <button type="button" class="lp__close" data-lp-close aria-label="{{ 'oca.close' | t }}">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
           <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
@@ -66,9 +66,9 @@
             {{ section.settings.image | image_url: width: 900 | image_tag: class: 'lp__img', loading: 'lazy', alt: '' }}
           {%- endif -%}
           <div class="lp__art-copy">
-            <span class="lp__tag">Free</span>
+            <span class="lp__tag">{{ 'oca.popup_free' | t }}</span>
             <span class="lp__art-title">Gabe <br>Chain</span>
-            <span class="lp__art-sub">Lite</span>
+            <span class="lp__art-sub">{{ 'oca.popup_lite' | t }}</span>
           </div>
           <div class="lp__bars">
             {%- for i in (1..24) -%}{%- assign h = i | times: 7 | modulo: 11 | times: 8 | plus: 15 -%}<i style="--i:{{ i }};--h:{{ h }}%"></i>{%- endfor -%}
@@ -78,7 +78,7 @@
         {%- comment -%} ---------- right: form / success ---------- {%- endcomment -%}
         <div class="lp__body">
           {%- if lp_state == 'success' -%}
-            <p class="lp__eyebrow">You're in</p>
+            <p class="lp__eyebrow">{{ 'oca.popup_youre_in' | t }}</p>
             <h2 class="lp__headline" id="LitePopupTitle-{{ section.id }}">{{ section.settings.success_headline }}</h2>
             <div class="lp__lede">{{ section.settings.success_body }}</div>
             <button type="button" class="lp__btn" data-lp-close>{{ section.settings.success_button }}</button>
@@ -90,7 +90,7 @@
             <input type="hidden" name="contact[accepts_marketing]" value="true">
 
             <fieldset class="lp__daws">
-              <legend class="lp__label">Pick your DAW</legend>
+              <legend class="lp__label">{{ 'oca.popup_pick_daw' | t }}</legend>
               <div class="lp__pills">
                 <label class="lp__pill">
                   <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-fl-studio" required checked>
@@ -108,7 +108,7 @@
               <p class="lp__note" data-lp-soon hidden>{{ section.settings.coming_soon_note }}</p>
             </fieldset>
 
-            <label class="lp__label" for="LitePopupEmail-{{ section.id }}">Email</label>
+            <label class="lp__label" for="LitePopupEmail-{{ section.id }}">{{ 'oca.popup_email' | t }}</label>
             <div class="lp__row">
               <input
                 class="lp__input"

@@ -61,15 +61,15 @@
         <div class="arot" id="arot">
           <span class="arot__glow" aria-hidden="true"></span>
           <div class="arot__inner">
-            <button class="arot__arrow" type="button" id="arot-prev" aria-label="Previous announcement">
+            <button class="arot__arrow" type="button" id="arot-prev" aria-label="{{ 'oca.announce_prev' | t }}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="arot__slides" aria-live="polite" aria-atomic="true">
-              <div class="arot__slide is-active"><span>INSTANT DOWNLOADS!</span></div>
-              <div class="arot__slide" aria-hidden="true"><span>CUSTOM VOCAL PRESETS - NOW AVAILABLE</span></div>
-              <div class="arot__slide" aria-hidden="true"><span>CUSTOM MIXES - NOW AVAILABLE</span></div>
+              <div class="arot__slide is-active"><span>{{ 'oca.announce_1' | t }}</span></div>
+              <div class="arot__slide" aria-hidden="true"><span>{{ 'oca.announce_2' | t }}</span></div>
+              <div class="arot__slide" aria-hidden="true"><span>{{ 'oca.announce_3' | t }}</span></div>
             </div>
-            <button class="arot__arrow" type="button" id="arot-next" aria-label="Next announcement">
+            <button class="arot__arrow" type="button" id="arot-next" aria-label="{{ 'oca.announce_next' | t }}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>

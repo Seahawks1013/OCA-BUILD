@@ -194,7 +194,7 @@
                   {%- endif -%}
 
                   {%- if daw_values != blank and daw_values.size > 0 -%}
-                    <ul class="vp__tags" role="list" aria-label="Available for">
+                    <ul class="vp__tags" role="list" aria-label="{{ 'oca.available_for' | t }}">
                       {%- for v in daw_values -%}
                         <li class="vp__tag">{{ v }}</li>
                       {%- endfor -%}

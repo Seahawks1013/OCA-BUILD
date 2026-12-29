@@ -352,5 +352,35 @@
       "default_title": "Default Title",
       "sticky_add_to_cart": "Quick add to cart bar"
     }
+  },
+  "oca": {
+    "announce_1": "INSTANT DOWNLOADS!",
+    "announce_2": "CUSTOM VOCAL PRESETS - NOW AVAILABLE",
+    "announce_3": "CUSTOM MIXES - NOW AVAILABLE",
+    "announce_prev": "Previous announcement",
+    "announce_next": "Next announcement",
+    "contact": "Contact",
+    "email_us": "Email us",
+    "email_address": "Email address",
+    "payment_methods": "Payment methods",
+    "close": "Close",
+    "popup_free": "Free",
+    "popup_lite": "Lite",
+    "popup_youre_in": "You're in",
+    "popup_pick_daw": "Pick your DAW",
+    "popup_email": "Email",
+    "prev_preset": "Previous preset",
+    "next_preset": "Next preset",
+    "play": "Play",
+    "seek": "Seek",
+    "scroll_left": "Scroll presets left",
+    "scroll_right": "Scroll presets right",
+    "choose_preset": "Choose a preset",
+    "available_for": "Available for",
+    "opens_new_tab": "(opens in a new tab)",
+    "prev_credits": "Previous credits",
+    "next_credits": "Next credits",
+    "play_clip": "Play clip",
+    "video": "Video"
   }
 }

@@ -350,5 +350,35 @@
       "success_moderated": "O comentário foi publicado, aguardando moderação",
       "success": "Comentário publicado"
     }
+  },
+  "oca": {
+    "announce_1": "DOWNLOAD INSTANTÂNEO!",
+    "announce_2": "PRESETS VOCAIS PERSONALIZADOS - JÁ DISPONÍVEIS",
+    "announce_3": "MIXAGENS PERSONALIZADAS - JÁ DISPONÍVEIS",
+    "announce_prev": "Aviso anterior",
+    "announce_next": "Próximo aviso",
+    "contact": "Contato",
+    "email_us": "Mande um e-mail",
+    "email_address": "Endereço de e-mail",
+    "payment_methods": "Formas de pagamento",
+    "close": "Fechar",
+    "popup_free": "Grátis",
+    "popup_lite": "Lite",
+    "popup_youre_in": "Tudo certo",
+    "popup_pick_daw": "Escolha sua DAW",
+    "popup_email": "E-mail",
+    "prev_preset": "Preset anterior",
+    "next_preset": "Próximo preset",
+    "play": "Tocar",
+    "seek": "Avançar",
+    "scroll_left": "Rolar presets para a esquerda",
+    "scroll_right": "Rolar presets para a direita",
+    "choose_preset": "Escolha um preset",
+    "available_for": "Disponível para",
+    "opens_new_tab": "(abre em uma nova aba)",
+    "prev_credits": "Créditos anteriores",
+    "next_credits": "Próximos créditos",
+    "play_clip": "Tocar clipe",
+    "video": "Vídeo"
   }
 }
