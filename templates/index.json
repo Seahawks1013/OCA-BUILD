@@ -170,7 +170,8 @@
           "settings": {
             "eyebrow": "the lo-fi",
             "title": "ENTRY LOG",
-            "subline": "& it works in any DAW...",
+            "subline": "FL Studio only (for now)...",
+            "daws": "FL Studio",
             "product": "the-entry-log-preset",
             "button_link": "",
             "raw_audio": "jaydes-lofi-raw.mp3",

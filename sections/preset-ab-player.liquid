@@ -163,6 +163,13 @@
                   <ul class="pab__daws" role="list">
                     {%- for daw in section.blocks -%}
                       {%- if daw.type != 'daw' -%}{%- continue -%}{%- endif -%}
+                      {%- if block.settings.daws != blank -%}
+                        {%- assign daw_allow = block.settings.daws | downcase | split: ',' -%}
+                        {%- assign daw_key = daw.settings.name | downcase | strip -%}
+                        {%- assign daw_ok = false -%}
+                        {%- for a in daw_allow -%}{%- assign a2 = a | strip -%}{%- if a2 == daw_key -%}{%- assign daw_ok = true -%}{%- endif -%}{%- endfor -%}
+                        {%- unless daw_ok -%}{%- continue -%}{%- endunless -%}
+                      {%- endif -%}
                       <li class="pab__daw{% if daw.settings.logo == blank %} pab__daw--text{% endif %}" {{ daw.shopify_attributes }}>
                         {%- if daw.settings.logo != blank -%}
                           {{ daw.settings.logo | image_url: width: 120 | image_tag: widths: '60, 120', alt: daw.settings.name, loading: 'lazy', class: 'pab__daw-img' }}
@@ -1649,6 +1656,12 @@
           "id": "subline",
           "label": "Line below",
           "default": "& it works in any DAW..."
+        },
+        {
+          "type": "text",
+          "id": "daws",
+          "label": "DAWs this preset supports",
+          "info": "Comma-separated DAW names, matching the DAW blocks (e.g. FL Studio). Leave blank to show every DAW."
         },
         {
           "type": "header",
