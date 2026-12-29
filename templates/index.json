@@ -168,8 +168,8 @@
         "preset_jaydes": {
           "type": "preset",
           "settings": {
-            "eyebrow": "the lo-fi",
-            "title": "ENTRY LOG",
+            "eyebrow": "lo-fi",
+            "title": "THE ENTRY LOG PRESET",
             "subline": "FL Studio only (for now)...",
             "daws": "FL Studio",
             "product": "the-entry-log-preset",
