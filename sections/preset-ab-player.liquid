@@ -851,7 +851,9 @@
 
   .pab__track::-webkit-scrollbar { display: none; }
 
-  .pab__slide { scroll-snap-align: center; min-inline-size: 0; }
+  /* Slides share the tallest slide's height; push each one's content to the
+     bottom so the player bar lines up even when cover images differ in shape. */
+  .pab__slide { scroll-snap-align: center; min-inline-size: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 
   /* arrows flanking the whole player */
   .pab__nav {
