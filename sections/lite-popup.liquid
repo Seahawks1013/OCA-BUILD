@@ -1,8 +1,8 @@
 {%- comment -%}
-  Gabe Chain (Lite) email popup
-  Captures an email + DAW choice as a Shopify customer (subscribed to email
-  marketing) and tags them:  lite-signup  +  daw-fl-studio | daw-logic | daw-ableton
-  A Shopify Email "Welcome new subscriber" automation then sends the Lite
+  Free recording guide email popup ("Record Anywhere" PDF)
+  Captures an email as a Shopify customer (subscribed to email marketing) and
+  tags them:  newsletter, recording-guide
+  A Shopify Messaging "Welcome new subscriber" automation then sends the PDF
   download link and the welcome discount code.
 
   Rendered once from layout/theme.liquid. Shows once per visitor:
@@ -67,7 +67,7 @@
           {%- endif -%}
           <div class="lp__art-copy">
             <span class="lp__tag">{{ 'oca.popup_free' | t }}</span>
-            <span class="lp__art-title">Gabe <br>Chain</span>
+            <span class="lp__art-title">{{ 'oca.popup_art_title_html' | t }}</span>
             <span class="lp__art-sub">{{ 'oca.popup_lite' | t }}</span>
           </div>
           <div class="lp__bars">
@@ -89,24 +89,7 @@
 
             <input type="hidden" name="contact[accepts_marketing]" value="true">
 
-            <fieldset class="lp__daws">
-              <legend class="lp__label">{{ 'oca.popup_pick_daw' | t }}</legend>
-              <div class="lp__pills">
-                <label class="lp__pill">
-                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-fl-studio" required checked>
-                  <span>FL Studio</span>
-                </label>
-                <label class="lp__pill">
-                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-logic">
-                  <span>Logic</span>
-                </label>
-                <label class="lp__pill">
-                  <input type="radio" name="contact[tags]" value="newsletter,lite-signup,daw-ableton">
-                  <span>Ableton</span>
-                </label>
-              </div>
-              <p class="lp__note" data-lp-soon hidden>{{ section.settings.coming_soon_note }}</p>
-            </fieldset>
+            <input type="hidden" name="contact[tags]" value="newsletter,recording-guide">
 
             <label class="lp__label" for="LitePopupEmail-{{ section.id }}">{{ 'oca.popup_email' | t }}</label>
             <div class="lp__row">
@@ -160,12 +143,6 @@
             if (!inside) this.dialog.close();
           });
         }
-
-        // "Coming soon" note for Logic / Ableton
-        const soon = this.querySelector('[data-lp-soon]');
-        this.querySelectorAll('input[name="contact[tags]"]').forEach((r) =>
-          r.addEventListener('change', () => { if (soon) soon.hidden = r.value.includes('fl-studio'); })
-        );
 
         const form = this.querySelector('form');
         form?.addEventListener('submit', () => this.remember('subscribed'));
@@ -313,7 +290,7 @@
 
   .lp__art-title {
     font-family: var(--font-heading--family, inherit);
-    font-size: clamp(56px, 7vw, 92px);
+    font-size: clamp(48px, 5.6vw, 76px);
     font-weight: 900;
     line-height: 0.86;
     letter-spacing: -0.05em;
@@ -528,12 +505,6 @@
       "default": "<p>Drop your email and we'll send you a free vocal chain, plus <strong>10% off</strong> your first order.</p>"
     },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Send it" },
-    {
-      "type": "text",
-      "id": "coming_soon_note",
-      "label": "Logic / Ableton note",
-      "default": "Your version is on the way. We'll email it the moment it drops, and your discount code comes right away."
-    },
     {
       "type": "text",
       "id": "fine_print",

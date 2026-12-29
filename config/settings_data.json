@@ -115,14 +115,13 @@
       "lite-popup": {
         "type": "lite-popup",
         "settings": {
-          "eyebrow": "Free vocal chain",
-          "headline": "Get the Gabe Chain (Lite) free",
-          "body": "<p>Drop your email and we'll send you a free vocal chain, plus <strong>10% off</strong> your first order.</p>",
+          "eyebrow": "Free PDF guide",
+          "headline": "Record pro vocals anywhere",
+          "body": "<p>Drop your email and we'll send you our free recording guide, plus <strong>10% off</strong> your first order.</p>",
           "button_label": "Send it",
-          "coming_soon_note": "Your version is on the way. We'll email it the moment it drops, and your discount code comes right away.",
           "fine_print": "By signing up you agree to get emails from OneClickAudio. Unsubscribe anytime.",
           "success_headline": "Check your inbox",
-          "success_body": "<p>Your Gabe Chain (Lite) and discount code are on the way. Don't see it in a few minutes? Check your spam or promotions folder.</p>",
+          "success_body": "<p>Your Record Anywhere guide and discount code are on the way. Don't see it in a few minutes? Check your spam or promotions folder.</p>",
           "success_button": "Keep browsing"
         }
       }
