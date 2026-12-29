@@ -151,7 +151,7 @@
                 <div class="pab__ab">
                   <span class="pab__ab-label">{{ section.settings.toggle_label }}</span>
                   <div class="pab__switch" data-pab-switch>
-                    <span class="pab__switch-thumb" data-pab-thumb></span>
+                    <span class="pab__switch-thumb" data-pab-knob aria-hidden="true"></span>
                     <button class="pab__switch-btn is-active" type="button" data-pab-mode="raw" aria-pressed="true">{{ section.settings.raw_label }}</button>
                     <button class="pab__switch-btn" type="button" data-pab-mode="preset" aria-pressed="false">{{ section.settings.preset_label }}</button>
                   </div>
@@ -222,7 +222,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
-        <ul class="pab__thumbs" data-pab-thumbs role="tablist" aria-label="{{ 'oca.choose_preset' | t }}">
+        <ul class="pab__thumbs" data-pab-thumbs role="list" aria-label="{{ 'oca.choose_preset' | t }}">
           {%- assign t_index = 0 -%}
           {%- for block in section.blocks -%}
             {%- if block.type != 'preset' -%}{%- continue -%}{%- endif -%}
@@ -239,14 +239,13 @@
                 type="button"
                 data-pab-thumb
                 data-index="{{ t_index | minus: 1 }}"
-                role="tab"
-                aria-selected="{% if t_index == 1 %}true{% else %}false{% endif %}"
+                aria-pressed="{% if t_index == 1 %}true{% else %}false{% endif %}"
               >
                 <span class="pab__thumb-art">
                   {%- if thumb_art != blank -%}
                     {{ thumb_art | image_url: width: 240 | image_tag:
                         widths: '120, 240', sizes: '84px',
-                        alt: block.settings.title, loading: 'lazy', class: 'pab__thumb-img' }}
+                        alt: '', loading: 'lazy', class: 'pab__thumb-img' }}
                   {%- else -%}
                     <span class="pab__thumb-ph"></span>
                   {%- endif -%}
@@ -353,7 +352,7 @@
       this.nowEl = root.querySelector('[data-pab-now]');
       this.durEl = root.querySelector('[data-pab-dur]');
       this.switchEl = root.querySelector('[data-pab-switch]');
-      this.thumb = root.querySelector('[data-pab-thumb]');
+      this.thumb = root.querySelector('[data-pab-knob]');
       this.bars = [];
       this.dragging = false;
       this.init();
@@ -791,7 +790,7 @@
         this.thumbs.forEach(function (t, k) {
           var on = k === self.index;
           t.classList.toggle('is-active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
           if (on && self.thumbsEl) {
             // keep the active cover in view without yanking the whole page
             var tr = t.getBoundingClientRect();

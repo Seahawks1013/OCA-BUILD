@@ -58,7 +58,7 @@
       {%- endif -%}
 
       {%- if section.settings.hero_headline != blank -%}
-        <h2 class="mm__headline" data-reveal style="--d:60ms">{{ section.settings.hero_headline }}</h2>
+        <h1 class="mm__headline" data-reveal style="--d:60ms">{{ section.settings.hero_headline }}</h1>
       {%- endif -%}
 
       {%- if section.settings.hero_body != blank -%}
@@ -138,7 +138,7 @@
                 {{ block.settings.image | image_url: width: 1400 | image_tag:
                     widths: '400, 700, 1000, 1400',
                     sizes: '(min-width: 750px) 40vw, 90vw',
-                    alt: block.settings.caption,
+                    alt: '',
                     loading: 'lazy', class: 'mm__photo-img' }}
               {%- else -%}
                 <span class="mm__photo-ph"></span>
@@ -237,6 +237,22 @@
               <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
+
+          {%- if autoscroll -%}
+            <button
+              class="mm__reel-arrow mm__reel-toggle"
+              type="button"
+              data-mm-reel-toggle
+              aria-pressed="false"
+              aria-label="{{ 'oca.pause_credits' | t }}"
+              data-label-pause="{{ 'oca.pause_credits' | t }}"
+              data-label-play="{{ 'oca.play_credits' | t }}"
+              hidden
+            >
+              <svg class="mm__ic-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
+              <svg class="mm__ic-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+            </button>
+          {%- endif -%}
         </div>
       </section>
     {%- endif -%}
@@ -564,7 +580,17 @@
         if (looping) {
           // snap points would yank the covers back between frames
           reel.style.scrollSnapType = 'none';
-          var paused = false, last = 0;
+          var paused = false, userPaused = false, last = 0;
+          var toggle = this.querySelector('[data-mm-reel-toggle]');
+          if (toggle) {
+            toggle.hidden = false;
+            toggle.addEventListener('click', function () {
+              userPaused = !userPaused;
+              toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+              toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+              toggle.classList.toggle('is-paused', userPaused);
+            });
+          }
           var pause = function () { paused = true; };
           var resume = function () { paused = false; };
 
@@ -588,7 +614,7 @@
             if (!last) { last = now; return; }
             var dt = (now - last) / 1000;
             last = now;
-            if (paused || dragging || dt > 0.5) return;
+            if (paused || userPaused || dragging || dt > 0.5) return;
 
             // user scrolled or dragged out from under us — adopt their position
             if (Math.abs(reel.scrollLeft - pos) > 2) pos = reel.scrollLeft;
@@ -838,7 +864,7 @@
   .mm__reel-wrap--below {
     display: grid;
     /* 1fr gutters either side keep the pair centred under the full-width reel */
-    grid-template-columns: 1fr auto auto 1fr;
+    grid-template-columns: 1fr auto auto auto 1fr;
     column-gap: 10px;
     row-gap: 16px;
   }
@@ -850,6 +876,11 @@
 
   .mm__reel-wrap--below .mm__reel-arrow--prev { grid-column: 2; grid-row: 2; }
   .mm__reel-wrap--below .mm__reel-arrow--next { grid-column: 3; grid-row: 2; }
+  .mm__reel-wrap--below .mm__reel-toggle { grid-column: 4; grid-row: 2; }
+  .mm__reel-toggle[hidden] { display: none; }
+  .mm__ic-play { display: none; }
+  .mm__reel-toggle.is-paused .mm__ic-play { display: block; }
+  .mm__reel-toggle.is-paused .mm__ic-pause { display: none; }
 
   .mm__reel {
     flex: 1 1 auto;

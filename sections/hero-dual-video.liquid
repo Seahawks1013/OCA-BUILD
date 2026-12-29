@@ -85,6 +85,7 @@
   <div
     class="hdv__bg"
     data-hdv-bg
+    aria-hidden="true"
     data-has-mobile="{% if has_mobile %}true{% else %}false{% endif %}"
   >
     <template data-hdv-desktop>{{ desktop_media }}</template>
@@ -95,6 +96,22 @@
   </div>
 
   <div class="hdv__overlay"></div>
+
+  {%- if section.settings.desktop_video != blank or section.settings.desktop_video_url != blank or section.settings.mobile_video != blank or section.settings.mobile_video_url != blank -%}
+    <button
+      class="hdv__toggle"
+      type="button"
+      data-hdv-toggle
+      aria-pressed="false"
+      aria-label="{{ 'oca.pause_video' | t }}"
+      data-label-pause="{{ 'oca.pause_video' | t }}"
+      data-label-play="{{ 'oca.play_video' | t }}"
+      hidden
+    >
+      <svg class="hdv__toggle-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
+      <svg class="hdv__toggle-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+    </button>
+  {%- endif -%}
 
   <div class="hdv__content">
     {%- if section.settings.subheading != blank -%}
@@ -136,10 +153,24 @@
       host.appendChild(tpl.content.cloneNode(true));
 
       var v = host.querySelector('video');
-      if (v && v.play) {
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
+      var btn = root.querySelector('[data-hdv-toggle]');
+      if (!v || !v.play) return;
+      v.setAttribute('tabindex', '-1');
+      // Respect "reduce motion": hold the first frame instead of looping video
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function setPaused(paused) {
+        if (paused) { v.pause(); } else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        if (btn) {
+          btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+          btn.setAttribute('aria-label', paused ? btn.dataset.labelPlay : btn.dataset.labelPause);
+          btn.classList.toggle('is-paused', paused);
+        }
       }
+      if (btn) {
+        btn.hidden = false;
+        btn.addEventListener('click', function () { setPaused(!v.paused); });
+      }
+      if (reduced) { v.removeAttribute('autoplay'); setPaused(true); } else { setPaused(false); }
     }
 
     mount(document.getElementById('HeroDualVideo-{{ section.id }}'));
@@ -290,6 +321,30 @@
     .hdv__button-arrow { inline-size: 36px; block-size: 36px; }
     .hdv__content { padding: 1.25rem; }
   }
+
+  .hdv__toggle {
+    position: absolute;
+    z-index: 3;
+    right: 16px;
+    bottom: 16px;
+    inline-size: 40px;
+    block-size: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    cursor: pointer;
+  }
+  .hdv__toggle[hidden] { display: none; }
+  .hdv__toggle svg { inline-size: 18px; block-size: 18px; }
+  .hdv__toggle-play { display: none; }
+  .hdv__toggle.is-paused .hdv__toggle-play { display: block; }
+  .hdv__toggle.is-paused .hdv__toggle-pause { display: none; }
+  .hdv__toggle:hover { background: rgb(0 0 0 / 0.65); }
+  .hdv__toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
     .hdv__button { transition: none; animation: none; }

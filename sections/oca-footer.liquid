@@ -56,7 +56,7 @@
   endif
 -%}
 
-<footer
+<div
   class="ocf"
   style="
     --ocf-bg: {{ section.settings.background_color }};
@@ -220,7 +220,7 @@
   {%- if section.settings.wordmark != blank -%}
     <div class="ocf__wordmark" aria-hidden="true">{{ section.settings.wordmark }}</div>
   {%- endif -%}
-</footer>
+</div>
 
 {% stylesheet %}
   .ocf {
@@ -336,7 +336,7 @@
     color: #fff;
   }
 
-  .ocf .ocf__input::placeholder { color: rgb(255 255 255 / 0.45); opacity: 1; }
+  .ocf .ocf__input::placeholder { color: rgb(255 255 255 / 0.65); opacity: 1; }
   .ocf .ocf__input:focus::placeholder { opacity: 0.6; }
 
   /* keep browser autofill from painting the field white/yellow */
@@ -445,7 +445,7 @@
     font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.45);
+    color: rgb(255 255 255 / 0.7);
   }
 
   .ocf__links {
@@ -495,7 +495,7 @@
     border-block-start: 1px solid rgb(255 255 255 / 0.12);
   }
 
-  .ocf__copy { margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.5); }
+  .ocf__copy { margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.7); }
 
   .ocf__pay { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .ocf__pay-icon { display: block; inline-size: 38px; block-size: 24px; }

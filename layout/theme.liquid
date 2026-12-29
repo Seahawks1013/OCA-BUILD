@@ -64,13 +64,17 @@
             <button class="arot__arrow" type="button" id="arot-prev" aria-label="{{ 'oca.announce_prev' | t }}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <div class="arot__slides" aria-live="polite" aria-atomic="true">
+            <div class="arot__slides" id="arot-slides" aria-live="off" aria-atomic="true">
               <div class="arot__slide is-active"><span>{{ 'oca.announce_1' | t }}</span></div>
               <div class="arot__slide" aria-hidden="true"><span>{{ 'oca.announce_2' | t }}</span></div>
               <div class="arot__slide" aria-hidden="true"><span>{{ 'oca.announce_3' | t }}</span></div>
             </div>
             <button class="arot__arrow" type="button" id="arot-next" aria-label="{{ 'oca.announce_next' | t }}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="arot__arrow arot__toggle" type="button" id="arot-toggle" aria-pressed="false" aria-label="{{ 'oca.announce_pause' | t }}" data-label-pause="{{ 'oca.announce_pause' | t }}" data-label-play="{{ 'oca.announce_play' | t }}" hidden>
+              <svg class="arot__ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
+              <svg class="arot__ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
             </button>
           </div>
         </div>
@@ -157,6 +161,11 @@
           .arot__arrow:hover{opacity:1;background:rgba(255,255,255,.2);transform:scale(1.08)}
           .arot__arrow:active{transform:scale(.94)}
           .arot__arrow:focus-visible{outline:2px solid #fff;outline-offset:2px;opacity:1}
+          .arot__arrow[hidden]{display:none}
+          .arot__toggle svg{width:12px;height:12px}
+          .arot__ic-play{display:none}
+          .arot__toggle.is-paused .arot__ic-play{display:block}
+          .arot__toggle.is-paused .arot__ic-pause{display:none}
           @media (max-width:749px){
             .arot__slide span{font-size:11px;white-space:normal}
             .arot__inner{gap:4px;padding:10px 8px}
@@ -176,8 +185,10 @@
             if (!root) return;
             var slides = root.querySelectorAll('.arot__slide');
             if (slides.length < 2) return;
-            var i = 0, timer = null;
+            var i = 0, timer = null, userPaused = false;
             var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var live = document.getElementById('arot-slides');
+            var toggle = document.getElementById('arot-toggle');
 
             function go(n) {
               n = ((n % slides.length) + slides.length) % slides.length;
@@ -188,13 +199,27 @@
               slides[n].removeAttribute('aria-hidden');
               i = n;
             }
-            function start() { if (!reduced && !timer) timer = setInterval(function () { go(i + 1); }, 5000); }
+            // Auto-rotation is silent for screen readers; only changes the visitor makes are announced.
+            function start() { if (!reduced && !userPaused && !timer) timer = setInterval(function () { live.setAttribute('aria-live', 'off'); go(i + 1); }, 5000); }
             function stop() { if (timer) { clearInterval(timer); timer = null; } }
+            function manual(n) { live.setAttribute('aria-live', 'polite'); go(n); stop(); start(); }
 
-            document.getElementById('arot-prev').addEventListener('click', function () { go(i - 1); stop(); start(); });
-            document.getElementById('arot-next').addEventListener('click', function () { go(i + 1); stop(); start(); });
+            document.getElementById('arot-prev').addEventListener('click', function () { manual(i - 1); });
+            document.getElementById('arot-next').addEventListener('click', function () { manual(i + 1); });
+            if (toggle && !reduced) {
+              toggle.hidden = false;
+              toggle.addEventListener('click', function () {
+                userPaused = !userPaused;
+                toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+                toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+                toggle.classList.toggle('is-paused', userPaused);
+                userPaused ? stop() : start();
+              });
+            }
             root.addEventListener('pointerenter', stop);
             root.addEventListener('pointerleave', start);
+            root.addEventListener('focusin', stop);
+            root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) start(); });
             document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
             start();
           })();
