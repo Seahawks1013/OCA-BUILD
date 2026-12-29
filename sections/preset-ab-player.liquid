@@ -128,7 +128,7 @@
 
             <div class="pab__panel">
               <div class="pab__row pab__row--main">
-                <button class="pab__play" type="button" data-pab-play aria-label="{{ 'oca.play' | t }}">
+                <button class="pab__play" type="button" data-pab-play aria-label="{{ 'oca.play' | t }}" data-label-play="{{ 'oca.play' | t }}" data-label-pause="{{ 'oca.pause' | t }}">
                   <svg class="pab__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
                   <svg class="pab__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
                 </button>
@@ -421,7 +421,7 @@
         a.addEventListener('ended', function () {
           if (k !== self.mode) return;
           self.root.classList.remove('is-playing');
-          if (self.playBtn) self.playBtn.setAttribute('aria-label', 'Play');
+          if (self.playBtn) self.playBtn.setAttribute('aria-label', self.playBtn.dataset.labelPlay || 'Play');
         });
       });
 
@@ -524,11 +524,11 @@
         var p = a.play();
         if (p && p.catch) p.catch(function () {});
         this.root.classList.add('is-playing');
-        if (this.playBtn) this.playBtn.setAttribute('aria-label', 'Pause');
+        if (this.playBtn) this.playBtn.setAttribute('aria-label', this.playBtn.dataset.labelPause || 'Pause');
       } else {
         a.pause();
         this.root.classList.remove('is-playing');
-        if (this.playBtn) this.playBtn.setAttribute('aria-label', 'Play');
+        if (this.playBtn) this.playBtn.setAttribute('aria-label', this.playBtn.dataset.labelPlay || 'Play');
       }
     };
 
@@ -597,7 +597,10 @@
 
       if (this.nowEl) this.nowEl.textContent = fmt(a.currentTime);
       if (this.durEl) this.durEl.textContent = fmt(dur);
-      if (this.wave) this.wave.setAttribute('aria-valuenow', Math.round(pct * 100));
+      if (this.wave) {
+        this.wave.setAttribute('aria-valuenow', Math.round(pct * 100));
+        this.wave.setAttribute('aria-valuetext', fmt(a.currentTime) + ' / ' + fmt(dur));
+      }
 
       var edge = pct * this.bars.length;
       for (var i = 0; i < this.bars.length; i++) {

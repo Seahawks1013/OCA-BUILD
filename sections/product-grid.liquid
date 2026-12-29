@@ -220,6 +220,21 @@
         >
           <ul class="pg__track" data-pg-track role="list">{{ cards }}{{ cards }}</ul>
         </div>
+        <div class="pg__reel-controls">
+          <button
+            class="pg__reel-toggle"
+            type="button"
+            data-pg-toggle
+            aria-pressed="false"
+            aria-label="{{ 'oca.pause_products' | t }}"
+            data-label-pause="{{ 'oca.pause_products' | t }}"
+            data-label-play="{{ 'oca.play_products' | t }}"
+            hidden
+          >
+            <svg class="pg__ic-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z" fill="currentColor"/></svg>
+            <svg class="pg__ic-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+          </button>
+        </div>
       {%- else -%}
         <ul class="pg__grid" role="list">{{ cards }}</ul>
       {%- endif -%}
@@ -337,7 +352,17 @@
 
         // ---- auto-scroll ----
         var speed = parseFloat(reel.dataset.pgSpeed) || 40;
-        var paused = false, last = 0;
+        var paused = false, userPaused = false, last = 0;
+        var toggle = this.querySelector('[data-pg-toggle]');
+        if (toggle) {
+          toggle.hidden = false;
+          toggle.addEventListener('click', function () {
+            userPaused = !userPaused;
+            toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+            toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+            toggle.classList.toggle('is-paused', userPaused);
+          });
+        }
         // Chrome rounds scrollLeft to whole pixels, so reading it back each
         // frame and adding a sub-pixel step rounds up every time and runs fast.
         // Keep the true position here and only ever write it out.
@@ -361,7 +386,7 @@
           if (!last) { last = now; return; }
           var dt = (now - last) / 1000;
           last = now;
-          if (paused || dragging || dt > 0.5) return;
+          if (paused || userPaused || dragging || dt > 0.5) return;
 
           // the visitor scrolled or dragged out from under us — adopt it
           if (Math.abs(reel.scrollLeft - pos) > 2) pos = reel.scrollLeft;
@@ -540,6 +565,30 @@
   .pg__track .pg__item { flex: 0 0 var(--pg-card-w, 260px); }
 
   /* ---------- shop-now button ---------- */
+  .pg__reel-controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 12px;
+  }
+  .pg__reel-toggle {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.8;
+  }
+  .pg__reel-toggle:hover { opacity: 1; }
+  .pg__reel-toggle[hidden] { display: none; }
+  .pg__ic-play { display: none; }
+  .pg__reel-toggle.is-paused .pg__ic-play { display: block; }
+  .pg__reel-toggle.is-paused .pg__ic-pause { display: none; }
+
   .pg__cta {
     display: flex;
     justify-content: center;
