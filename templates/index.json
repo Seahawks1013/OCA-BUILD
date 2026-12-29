@@ -173,8 +173,8 @@
             "subline": "& it works in any DAW...",
             "product": "the-jaydes-lo-fi-preset",
             "button_link": "",
-            "raw_audio": "",
-            "preset_audio": ""
+            "raw_audio": "jaydes-lofi-raw.mp3",
+            "preset_audio": "jaydes-lofi-preset.mp3"
           }
         }
       },
