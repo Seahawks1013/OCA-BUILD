@@ -267,6 +267,7 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 32px;
+    container-type: inline-size;
   }
 
   .lp__img {
@@ -294,7 +295,7 @@
 
   .lp__art-title {
     font-family: var(--font-heading--family, inherit);
-    font-size: clamp(48px, 5.6vw, 76px);
+    font-size: min(18cqi, 76px);
     font-weight: 900;
     line-height: 0.86;
     letter-spacing: -0.05em;
@@ -468,8 +469,7 @@
     .lp__grid { grid-template-columns: 1fr; min-height: 0; }
     .lp__art { padding: 22px 22px 20px; min-height: 170px; }
     .lp__bars { top: 22px; left: 22px; right: 70px; height: 44px; }
-    .lp__art-title { font-size: 48px; }
-    .lp__art-title br { display: none; }
+    .lp__art-title { font-size: min(12cqi, 44px); }
     .lp__art-sub { font-size: 18px; }
     .lp__tag { margin-bottom: 12px; }
     .lp__close { background: rgb(255 255 255 / 0.15); border-color: rgb(255 255 255 / 0.5); color: #fff; }
@@ -481,7 +481,7 @@
 
 {% schema %}
 {
-  "name": "Gabe Chain Lite popup",
+  "name": "Recording guide popup",
   "class": "lite-popup-section",
   "settings": [
     { "type": "checkbox", "id": "enabled", "label": "Show popup", "default": true },
