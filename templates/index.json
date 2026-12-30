@@ -162,13 +162,6 @@
             "logo": "shopify://shop_images/daw-logic-pro.png"
           }
         },
-        "daw_ANVDRd": {
-          "type": "daw",
-          "settings": {
-            "name": "Pro Tools",
-            "logo": "shopify://shop_images/daw-pro-tools.png"
-          }
-        },
         "preset_jaydes": {
           "type": "preset",
           "settings": {
@@ -196,8 +189,7 @@
         "daw_KaAM4B",
         "daw_qFWjzC",
         "daw_rq63tK",
-        "daw_bandlab",
-        "daw_ANVDRd"
+        "daw_bandlab"
       ],
       "name": "Preset A/B Player",
       "settings": {
