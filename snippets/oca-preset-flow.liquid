@@ -1,0 +1,455 @@
+{%- comment -%}
+  "Get the preset" quick-buy flow.
+  Any link with data-oca-flow="<product handle>" opens a two-step popup:
+    1. pick your DAW (skipped when the preset only comes in one)
+    2. bought together: other presets in that DAW + the free bonus guide, live total,
+       straight to checkout.
+  The 10% for 2+ presets is an automatic discount in Shopify admin (Discounts);
+  this only shows it. Sounds are synthesized with Web Audio, so no audio files load.
+{%- endcomment -%}
+{%- liquid
+  assign presets = collections['vocal-presets'].products
+  assign gift = all_products['get-heard-guide']
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+-%}
+<script type="application/json" id="oca-flow-data">
+{
+  "currency": {{ cart.currency.iso_code | json }},
+  "locale": {{ request.locale.iso_code | json }},
+  "pt": {{ is_pt }},
+  "root": {{ routes.root_url | json }},
+  "presets": [
+    {%- assign first = true -%}
+    {%- for p in presets -%}
+      {%- unless p.available -%}{%- continue -%}{%- endunless -%}
+      {%- unless first -%},{%- endunless -%}{%- assign first = false -%}
+      {
+        "handle": {{ p.handle | json }},
+        "title": {{ p.title | json }},
+        "image": {{ p.featured_image | image_url: width: 160 | json }},
+        "url": {{ p.url | json }},
+        "variants": [
+          {%- for v in p.variants -%}
+            {"id": {{ v.id }}, "daw": {{ v.title | json }}, "price": {{ v.price }}, "available": {{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+    {%- endfor -%}
+  ],
+  "gift": {%- if gift != blank and gift.available -%}{
+    "id": {{ gift.selected_or_first_available_variant.id }},
+    "title": {{ gift.title | json }},
+    "image": {{ gift.featured_image | image_url: width: 160 | json }}
+  }{%- else -%}null{%- endif -%}
+}
+</script>
+
+<dialog class="ocf" id="oca-flow" aria-labelledby="ocf-title-1">
+  <div class="ocf__panel">
+    <div class="ocf__top">
+      <div class="ocf__dots" aria-hidden="true"><span class="ocf__dot is-on"></span><span class="ocf__dot"></span></div>
+      <div class="ocf__tools">
+        <button type="button" class="ocf__icon ocf__back" data-ocf-back aria-label="{% if is_pt %}Voltar{% else %}Back{% endif %}" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ocf__icon ocf__mute" data-ocf-mute aria-pressed="false" aria-label="{% if is_pt %}Som{% else %}Sound{% endif %}">
+          <svg class="ocf__snd-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ocf__snd-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="ocf__close" data-ocf-close aria-label="{% if is_pt %}Fechar{% else %}Close{% endif %}">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="ocf__viewport">
+      <div class="ocf__track" data-ocf-track>
+        <section class="ocf__step" data-step="1">
+          <h2 class="ocf__title" id="ocf-title-1">{% if is_pt %}escolha sua daw{% else %}pick your daw{% endif %}</h2>
+          <p class="ocf__sub">{% if is_pt %}seu preset instala direto nela{% else %}your preset installs straight into it{% endif %}</p>
+          <ul class="ocf__list" role="list" data-ocf-daws></ul>
+        </section>
+
+        <section class="ocf__step" data-step="2" aria-labelledby="ocf-title-2">
+          <h2 class="ocf__title" id="ocf-title-2">{% if is_pt %}compre junto{% else %}bought together{% endif %}</h2>
+          <p class="ocf__sub" data-ocf-sub2></p>
+          <ul class="ocf__list" role="list" data-ocf-items></ul>
+          <div class="ocf__foot">
+            <div class="ocf__total-row">
+              <s class="ocf__was" data-ocf-was hidden></s>
+              <span class="ocf__total" data-ocf-total></span>
+            </div>
+            <p class="ocf__hint" data-ocf-hint></p>
+            <button type="button" class="ocf__checkout" data-ocf-checkout>
+              <span data-ocf-checkout-label>{% if is_pt %}finalizar compra{% else %}checkout{% endif %}</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="ocf__error" data-ocf-error role="alert" hidden></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .ocf {
+    --ocf-blue: #1141fb;
+    --ocf-blue-2: #3d66ff;
+    --ocf-ink: #0b1020;
+    --ocf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 0; padding: 0; margin: auto; background: transparent; color: var(--ocf-ink);
+    inline-size: min(460px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px);
+    overflow: visible;
+    font-family: var(--font-body--family, Inter, sans-serif);
+  }
+  .ocf::backdrop { background: rgb(5 8 20 / 0.55); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
+  .ocf.is-open::backdrop { opacity: 1; }
+  .ocf__panel {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f4f8 100%);
+    border-radius: 26px; padding: 22px 20px 20px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.6) inset;
+    transform: translateY(24px) scale(0.96); opacity: 0;
+    transition: transform 0.45s var(--ocf-ease), opacity 0.3s ease;
+  }
+  .ocf.is-open .ocf__panel { transform: none; opacity: 1; }
+
+  .ocf__top { display: flex; align-items: center; justify-content: space-between; margin-block-end: 8px; }
+  .ocf__dots { display: flex; gap: 6px; align-items: center; }
+  .ocf__dot { inline-size: 8px; block-size: 8px; border-radius: 99px; background: #d9dce6; transition: inline-size 0.35s var(--ocf-ease), background 0.35s ease; }
+  .ocf__dot.is-on { inline-size: 26px; background: var(--ocf-blue); }
+  .ocf__tools { display: flex; align-items: center; gap: 6px; }
+  .ocf__icon {
+    display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 12px;
+    border: 0; background: transparent; color: var(--ocf-ink); cursor: pointer;
+  }
+  .ocf__icon:hover { background: rgb(17 65 251 / 0.08); }
+  .ocf__mute .ocf__snd-off { display: none; }
+  .ocf__mute[aria-pressed="true"] .ocf__snd-on { display: none; }
+  .ocf__mute[aria-pressed="true"] .ocf__snd-off { display: block; }
+  .ocf__close {
+    display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 14px; border: 0; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, var(--ocf-blue-2), var(--ocf-blue));
+    box-shadow: 0 6px 16px rgb(17 65 251 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: transform 0.2s var(--ocf-ease);
+  }
+  .ocf__close:hover { transform: rotate(90deg); }
+
+  .ocf__viewport { overflow: hidden; margin-inline: -4px; padding-inline: 4px; }
+  .ocf__track { display: grid; grid-template-columns: 100% 100%; transition: transform 0.5s var(--ocf-ease); }
+  .ocf__track.is-step2 { transform: translateX(-100%); }
+  .ocf__step { min-inline-size: 0; padding: 4px 4px 2px; }
+  .ocf__step[aria-hidden="true"] { visibility: hidden; transition: visibility 0s 0.5s; }
+
+  .ocf__title { margin: 6px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--ocf-ink); }
+  .ocf__sub { margin: 0 0 18px; font-size: 13px; color: #6b7184; }
+  .ocf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+  .ocf__row {
+    position: relative; display: flex; align-items: center; gap: 14px; inline-size: 100%;
+    padding: 10px 16px 10px 10px; min-block-size: 64px; text-align: start;
+    border-radius: 18px; border: 1px solid rgb(11 16 32 / 0.1); cursor: pointer;
+    background: #fff; color: var(--ocf-ink); font: inherit;
+    box-shadow: 0 2px 6px rgb(11 16 32 / 0.06);
+    transition: transform 0.25s var(--ocf-ease), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    opacity: 0; transform: translateY(10px);
+  }
+  .ocf__step.is-live .ocf__row { animation: ocf-in 0.45s var(--ocf-ease) forwards; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes ocf-in { to { opacity: 1; transform: none; } }
+  .ocf__row:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(17 65 251 / 0.18); }
+  .ocf__row:active { transform: scale(0.98); }
+  .ocf__row--daw, .ocf__row.is-on {
+    background: linear-gradient(180deg, var(--ocf-blue-2) 0%, var(--ocf-blue) 100%);
+    border-color: rgb(255 255 255 / 0.25); color: #fff;
+    box-shadow: 0 8px 20px rgb(17 65 251 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  }
+  .ocf__row[disabled] { cursor: default; opacity: 0.55 !important; }
+  .ocf__row[disabled]:hover { transform: none; box-shadow: 0 2px 6px rgb(11 16 32 / 0.06); }
+  .ocf__row--lock { cursor: default; }
+  .ocf__row--lock:hover { transform: none; }
+
+  .ocf__tile {
+    flex: 0 0 auto; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px;
+    background: #fff; color: var(--ocf-ink); font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  }
+  .ocf__thumb { flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: 10px; object-fit: cover; background: #e8eaf1; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  .ocf__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ocf__name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; text-transform: lowercase; }
+  .ocf__meta { font-size: 12px; font-weight: 600; opacity: 0.8; }
+  .ocf__row:not(.is-on):not(.ocf__row--daw) .ocf__meta { color: var(--ocf-blue); opacity: 1; }
+  .ocf__price { flex: 0 0 auto; font-size: 16px; font-weight: 800; }
+  .ocf__chev { flex: 0 0 auto; opacity: 0.9; transition: transform 0.25s var(--ocf-ease); }
+  .ocf__row:hover .ocf__chev { transform: translateX(3px); }
+  .ocf__check {
+    flex: 0 0 auto; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%;
+    border: 2px solid rgb(11 16 32 / 0.2); color: transparent; transition: all 0.25s var(--ocf-ease);
+  }
+  .ocf__row.is-on .ocf__check { border-color: #fff; background: #fff; color: var(--ocf-blue); animation: ocf-pop 0.35s var(--ocf-ease); }
+  @keyframes ocf-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .ocf__badge {
+    position: absolute; inset-block-start: -10px; inset-inline-end: 12px;
+    padding: 3px 9px; border-radius: 99px; background: #fff; color: var(--ocf-blue);
+    font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  }
+
+  .ocf__foot { margin-block-start: 18px; }
+  .ocf__total-row { display: flex; align-items: baseline; gap: 10px; }
+  .ocf__total { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .ocf__was { font-size: 18px; color: #8b90a1; }
+  .ocf__hint { margin: 6px 0 14px; font-size: 13px; color: #6b7184; min-block-size: 1.3em; }
+  .ocf__hint b { color: var(--ocf-blue); }
+  .ocf__checkout {
+    display: flex; align-items: center; justify-content: center; gap: 10px; inline-size: 100%; block-size: 58px;
+    border: 0; border-radius: 18px; cursor: pointer; color: #fff; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
+    background: linear-gradient(180deg, var(--ocf-blue-2), var(--ocf-blue));
+    box-shadow: 0 12px 28px rgb(17 65 251 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.3);
+    transition: transform 0.25s var(--ocf-ease), box-shadow 0.25s ease;
+  }
+  .ocf__checkout:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgb(17 65 251 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  .ocf__checkout svg { transition: transform 0.25s var(--ocf-ease); }
+  .ocf__checkout:hover svg { transform: translateX(4px); }
+  .ocf__checkout[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+  .ocf__error { margin: 10px 0 0; font-size: 13px; color: #c62828; }
+  .ocf :focus-visible { outline: 2px solid var(--ocf-blue); outline-offset: 2px; }
+
+  @media (max-width: 749px) {
+    .ocf { inline-size: 100vw; max-inline-size: 100vw; margin: auto 0 0; }
+    .ocf__panel { border-radius: 26px 26px 0 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); transform: translateY(100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ocf__panel, .ocf__track, .ocf__row, .ocf__dot, .ocf__close, .ocf::backdrop { transition: none !important; animation: none !important; }
+    .ocf__row { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const dataEl = document.getElementById('oca-flow-data');
+    const dlg = document.getElementById('oca-flow');
+    if (!dataEl || !dlg || dlg.dataset.ready) return;
+    dlg.dataset.ready = '1';
+    let D; try { D = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    const pt = D.pt === true;
+    const fmt = new Intl.NumberFormat(D.locale || undefined, { style: 'currency', currency: D.currency || 'USD' });
+    const money = (c) => fmt.format(c / 100);
+    const T = pt ? {
+      pick: 'sua escolha', most: 'mais comprado junto', often: 'muito comprado junto',
+      gift: 'presente grátis', giftMeta: 'guia de lançamento, enviado por e-mail', free: 'grátis',
+      sub: (g) => (g ? 'presente grátis incluído. ' : '') + 'toque para adicionar mais e economize 10%',
+      only: (d) => 'não disponível para ' + d + ' ainda',
+      add1: 'adicione mais 1 e ganhe <b>10% off</b>',
+      saved: (s) => 'desconto de pacote de <b>10%</b> aplicado no checkout, você economiza ' + s,
+      none: 'nenhum outro preset para essa DAW ainda',
+      going: 'indo para o checkout…', err: 'Não deu para adicionar ao carrinho. Tente de novo.'
+    } : {
+      pick: 'your pick', most: 'most bought with it', often: 'often bought with it',
+      gift: 'free gift', giftMeta: 'release guide, sent to your email', free: 'free',
+      sub: (g) => (g ? 'free gift added. ' : '') + 'tap to add more, save 10%',
+      only: (d) => 'not available for ' + d + ' yet',
+      add1: 'add 1 more for <b>10% off</b>',
+      saved: (s) => '<b>10% bundle discount</b> applied at checkout, you save ' + s,
+      none: 'no other presets for this daw yet',
+      going: 'taking you to checkout…', err: 'Could not add to your cart. Please try again.'
+    };
+    const DAWS = {
+      'fl studio': { name: 'fl studio', mono: 'FL', color: '#ff8a00' },
+      'ableton': { name: 'ableton', mono: 'Ab', color: '#111' },
+      'ableton live': { name: 'ableton', mono: 'Ab', color: '#111' },
+      'logic': { name: 'logic pro', mono: 'Lx', color: '#5b6b7f' },
+      'logic pro': { name: 'logic pro', mono: 'Lx', color: '#5b6b7f' },
+      'studio one': { name: 'studio one', mono: 'S1', color: '#1b4b8f' },
+      'bandlab': { name: 'bandlab', mono: 'BL', color: '#e5232e' },
+      'pro tools': { name: 'pro tools', mono: 'PT', color: '#6c3fc4' }
+    };
+    const dawInfo = (t) => DAWS[String(t).toLowerCase()] || { name: String(t).toLowerCase(), mono: String(t).slice(0, 2), color: '#1141fb' };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- tiny synth for UI sounds (no files) ---- */
+    let muted = false; try { muted = localStorage.getItem('ocf-muted') === '1'; } catch (e) {}
+    let ctx;
+    const audio = () => { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+    const tone = (f, t0, dur, type = 'sine', vol = 0.06, f2) => {
+      const a = audio(); if (!a || muted) return;
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    };
+    const whoosh = (up = true) => {
+      const a = audio(); if (!a || muted) return;
+      const len = 0.22, b = a.createBuffer(1, a.sampleRate * len, a.sampleRate), ch = b.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+      s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(up ? 500 : 2200, t); f.frequency.exponentialRampToValueAtTime(up ? 2600 : 450, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      s.connect(f).connect(g).connect(a.destination); s.start(t);
+    };
+    const SFX = {
+      open: () => { tone(520, 0, 0.12, 'sine', 0.05, 780); tone(1040, 0.05, 0.14, 'sine', 0.025); },
+      tap: () => tone(1250, 0, 0.05, 'triangle', 0.04),
+      add: () => { tone(660, 0, 0.09, 'sine', 0.05); tone(990, 0.06, 0.12, 'sine', 0.045); },
+      remove: () => { tone(880, 0, 0.08, 'sine', 0.04); tone(560, 0.05, 0.1, 'sine', 0.035); },
+      next: () => whoosh(true), back: () => whoosh(false),
+      close: () => tone(700, 0, 0.1, 'sine', 0.035, 420),
+      checkout: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22, 'sine', 0.045)); }
+    };
+
+    /* ---- elements ---- */
+    const $ = (s) => dlg.querySelector(s);
+    const track = $('[data-ocf-track]'), steps = dlg.querySelectorAll('.ocf__step'), dots = dlg.querySelectorAll('.ocf__dot');
+    const dawList = $('[data-ocf-daws]'), itemList = $('[data-ocf-items]'), backBtn = $('[data-ocf-back]');
+    const muteBtn = $('[data-ocf-mute]'); muteBtn.setAttribute('aria-pressed', String(muted));
+    const totalEl = $('[data-ocf-total]'), wasEl = $('[data-ocf-was]'), hintEl = $('[data-ocf-hint]'), sub2 = $('[data-ocf-sub2]');
+    const checkoutBtn = $('[data-ocf-checkout]'), checkoutLabel = $('[data-ocf-checkout-label]'), errEl = $('[data-ocf-error]');
+    const checkoutText = checkoutLabel.textContent;
+
+    let state = { main: null, daw: null, picks: new Set(), skipDaw: false, opener: null };
+    const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const chev = '<svg class="ocf__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const checkSvg = '<span class="ocf__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    const variantFor = (p, daw) => p.variants.find((v) => v.available && v.daw.toLowerCase() === String(daw).toLowerCase());
+
+    const go = (n, sound) => {
+      track.classList.toggle('is-step2', n === 2);
+      steps.forEach((s) => { const on = Number(s.dataset.step) === n; s.setAttribute('aria-hidden', String(!on)); s.toggleAttribute('inert', !on); s.classList.remove('is-live'); if (on) { void s.offsetWidth; s.classList.add('is-live'); } });
+      dots.forEach((d, i) => d.classList.toggle('is-on', i === n - 1));
+      backBtn.hidden = !(n === 2 && !state.skipDaw);
+      dlg.setAttribute('aria-labelledby', 'ocf-title-' + n);
+      if (sound) SFX[sound]();
+      const first = dlg.querySelector('.ocf__step[data-step="' + n + '"] button:not([disabled])');
+      if (first) setTimeout(() => first.focus({ preventScroll: true }), reduce ? 0 : 320);
+    };
+
+    const renderDaws = () => {
+      dawList.replaceChildren();
+      state.main.variants.filter((v) => v.available).forEach((v, i) => {
+        const info = dawInfo(v.daw);
+        const li = el('li'); const b = el('button', 'ocf__row ocf__row--daw');
+        b.type = 'button'; b.style.setProperty('--i', i);
+        b.innerHTML = '<span class="ocf__tile" style="color:' + info.color + '">' + esc(info.mono) + '</span><span class="ocf__text"><span class="ocf__name">' + esc(info.name) + '</span></span>' + chev;
+        b.addEventListener('click', () => { SFX.tap(); state.daw = v.daw; renderItems(); go(2, 'next'); });
+        li.append(b); dawList.append(li);
+      });
+    };
+
+    const renderItems = () => {
+      itemList.replaceChildren();
+      const others = D.presets.filter((p) => p.handle !== state.main.handle);
+      state.picks.clear();
+      let i = 0;
+      const mainV = variantFor(state.main, state.daw);
+      const mainLi = el('li'), mainRow = el('div', 'ocf__row ocf__row--lock is-on');
+      mainRow.style.setProperty('--i', i++);
+      mainRow.innerHTML = '<img class="ocf__thumb" src="' + esc(state.main.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(state.main.title) + '</span><span class="ocf__meta">' + T.pick + ' · ' + esc(dawInfo(state.daw).name) + '</span></span><span class="ocf__price">' + money(mainV.price) + '</span>';
+      mainLi.append(mainRow); itemList.append(mainLi);
+      let offered = 0;
+      others.forEach((p, k) => {
+        const v = variantFor(p, state.daw);
+        const li = el('li'), b = el('button', 'ocf__row');
+        b.type = 'button'; b.style.setProperty('--i', i++);
+        const meta = v ? (k === 0 ? T.most : T.often) : T.only(dawInfo(state.daw).name);
+        b.innerHTML = '<img class="ocf__thumb" src="' + esc(p.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(p.title) + '</span><span class="ocf__meta">' + esc(meta) + '</span></span>' + (v ? '<span class="ocf__price">' + money(v.price) + '</span>' + checkSvg : '');
+        if (!v) { b.disabled = true; } else {
+          offered++;
+          b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => {
+            const on = !state.picks.has(v.id);
+            on ? state.picks.add(v.id) : state.picks.delete(v.id);
+            b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on));
+            on ? SFX.add() : SFX.remove(); renderTotal();
+          });
+          b.dataset.price = v.price; b.dataset.vid = v.id;
+        }
+        li.append(b); itemList.append(li);
+      });
+      if (D.gift) {
+        const li = el('li'), r = el('div', 'ocf__row ocf__row--lock is-on');
+        r.style.setProperty('--i', i++);
+        r.innerHTML = '<span class="ocf__badge">' + T.gift + '</span><img class="ocf__thumb" src="' + esc(D.gift.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(D.gift.title) + '</span><span class="ocf__meta">' + T.giftMeta + '</span></span><span class="ocf__price">' + T.free + '</span>';
+        li.append(r); itemList.append(li);
+      }
+      sub2.textContent = T.sub(!!D.gift);
+      state.offered = offered;
+      renderTotal(true);
+    };
+
+    let shown = 0;
+    const animateTo = (target) => {
+      if (reduce) { shown = target; totalEl.textContent = money(target); return; }
+      const from = shown, t0 = performance.now(), dur = 380;
+      const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); shown = Math.round(from + (target - from) * e); totalEl.textContent = money(shown); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const renderTotal = (instant) => {
+      const mainV = variantFor(state.main, state.daw);
+      let full = mainV.price; itemList.querySelectorAll('.ocf__row.is-on[data-vid]').forEach((b) => { full += Number(b.dataset.price); });
+      const count = 1 + state.picks.size;
+      const now = count >= 2 ? Math.round(full * 0.9) : full;
+      wasEl.hidden = count < 2; wasEl.textContent = money(full);
+      if (instant) { shown = now; totalEl.textContent = money(now); } else animateTo(now);
+      hintEl.innerHTML = count >= 2 ? T.saved(money(full - now)) : (state.offered ? T.add1 : T.none);
+    };
+
+    const open = (handle, opener) => {
+      const p = D.presets.find((x) => x.handle === handle);
+      if (!p) return false;
+      state.main = p; state.opener = opener || null;
+      const avail = p.variants.filter((v) => v.available);
+      if (!avail.length) return false;
+      state.skipDaw = avail.length === 1;
+      errEl.hidden = true; checkoutBtn.removeAttribute('aria-busy'); checkoutLabel.textContent = checkoutText;
+      renderDaws();
+      if (state.skipDaw) { state.daw = avail[0].daw; renderItems(); }
+      dlg.showModal();
+      requestAnimationFrame(() => dlg.classList.add('is-open'));
+      go(state.skipDaw ? 2 : 1); SFX.open();
+      return true;
+    };
+    const close = () => {
+      if (!dlg.open) return;
+      SFX.close(); dlg.classList.remove('is-open');
+      setTimeout(() => { dlg.close(); if (state.opener) state.opener.focus({ preventScroll: true }); }, reduce ? 0 : 300);
+    };
+
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-oca-flow]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      if (open(a.dataset.ocaFlow, a)) e.preventDefault();
+    });
+    $('[data-ocf-close]').addEventListener('click', close);
+    backBtn.addEventListener('click', () => go(1, 'back'));
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.setAttribute('aria-pressed', String(muted)); try { localStorage.setItem('ocf-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) SFX.tap(); });
+
+    checkoutBtn.addEventListener('click', async () => {
+      if (checkoutBtn.getAttribute('aria-busy') === 'true') return;
+      checkoutBtn.setAttribute('aria-busy', 'true'); errEl.hidden = true;
+      checkoutLabel.textContent = T.going; SFX.checkout();
+      const root = D.root.endsWith('/') ? D.root : D.root + '/';
+      const items = [{ id: variantFor(state.main, state.daw).id, quantity: 1 }];
+      state.picks.forEach((id) => items.push({ id, quantity: 1 }));
+      try {
+        if (D.gift) {
+          const cart = await fetch(root + 'cart.js', { headers: { Accept: 'application/json' } }).then((r) => r.json());
+          if (!(cart.items || []).some((i) => i.variant_id === D.gift.id)) items.push({ id: D.gift.id, quantity: 1 });
+        }
+        const res = await fetch(root + 'cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items }) });
+        if (!res.ok) throw new Error('add failed');
+        window.location.href = root + 'checkout';
+      } catch (err) {
+        checkoutBtn.removeAttribute('aria-busy'); checkoutLabel.textContent = checkoutText;
+        errEl.textContent = T.err; errEl.hidden = false;
+      }
+    });
+
+    window.OCAPresetFlow = { open };
+  })();
+</script>

@@ -91,6 +91,14 @@
             if buy_url == blank and block.settings.product != blank
               assign buy_url = block.settings.product.url
             endif
+
+            # ---- Quick-buy popup: the product handle for the "Get the preset" flow
+            assign flow_handle = ''
+            if block.settings.product != blank
+              assign flow_handle = block.settings.product.handle
+            elsif buy_url contains '/products/'
+              assign flow_handle = buy_url | split: '/products/' | last | split: '?' | first | split: '#' | first
+            endif
           -%}
 
           <article
@@ -191,7 +199,7 @@
                 {%- endif -%}
 
                 {%- if section.settings.button_label != blank -%}
-                  <a class="pab__cta" href="{{ buy_url | default: '#' }}">
+                  <a class="pab__cta" href="{{ buy_url | default: '#' }}"{% if flow_handle != blank %} data-oca-flow="{{ flow_handle | escape }}" aria-haspopup="dialog"{% endif %}>
                     <span>{{ section.settings.button_label }}</span>
                     <span class="pab__cta-arrow" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
