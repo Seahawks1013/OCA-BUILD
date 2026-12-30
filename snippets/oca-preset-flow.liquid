@@ -9,10 +9,21 @@
 {%- endcomment -%}
 {%- liquid
   assign presets = collections['vocal-presets'].products
-  assign gift = all_products['get-heard-guide']
+  assign gift_en = all_products['get-heard-guide']
+  assign gift_pt = all_products['guia-seja-ouvido']
   assign is_pt = false
   if request.locale.iso_code contains 'pt'
     assign is_pt = true
+  endif
+  # One guide per buyer, decided by country only: Portuguese in Brazil,
+  # English everywhere else. Falls back to English if the Portuguese one is not live.
+  assign gift = gift_en
+  assign gift_other = gift_pt
+  if localization.country.iso_code == 'BR'
+    if gift_pt != blank and gift_pt.available
+      assign gift = gift_pt
+      assign gift_other = gift_en
+    endif
   endif
 -%}
 <script type="application/json" id="oca-flow-data">
@@ -41,6 +52,7 @@
   ],
   "gift": {%- if gift != blank and gift.available -%}{
     "id": {{ gift.selected_or_first_available_variant.id }},
+    "other": {{ gift_other.selected_or_first_available_variant.id | json }},
     "title": {{ gift.title | json }},
     "image": {{ gift.featured_image | image_url: width: 160 | json }}
   }{%- else -%}null{%- endif -%}
@@ -442,7 +454,9 @@
       try {
         if (D.gift) {
           const cart = await fetch(root + 'cart.js', { headers: { Accept: 'application/json' } }).then((r) => r.json());
-          if (!(cart.items || []).some((i) => i.variant_id === D.gift.id)) items.push({ id: D.gift.id, quantity: 1 });
+          const inCart = (id) => (cart.items || []).some((i) => i.variant_id === id);
+          if (D.gift.other && inCart(D.gift.other)) await fetch(root + 'cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ updates: { [D.gift.other]: 0 } }) });
+          if (!inCart(D.gift.id)) items.push({ id: D.gift.id, quantity: 1 });
         }
         const res = await fetch(root + 'cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items }) });
         if (!res.ok) throw new Error('add failed');
@@ -454,6 +468,25 @@
         errEl.textContent = T.err; errEl.hidden = false;
       }
     });
+
+    // Regular Add to cart on a preset: send the free guide along in the same request.
+    window.OCAGiftBody = async (fd) => {
+      const id = Number(fd.get('id'));
+      if (!D.gift || !D.presets.some((p) => p.variants.some((v) => v.id === id))) return fd;
+      const root = D.root.endsWith('/') ? D.root : D.root + '/';
+      const cart = await fetch(root + 'cart.js', { headers: { Accept: 'application/json' } }).then((r) => r.json());
+      const inCart = (v) => (cart.items || []).some((i) => i.variant_id === v);
+      if (inCart(D.gift.id) || (D.gift.other && inCart(D.gift.other))) return fd;
+      const out = new FormData();
+      for (const [k, v] of fd.entries()) {
+        if (k === 'id' || k === 'quantity') out.set('items[0][' + k + ']', v);
+        else if (k.startsWith('properties[')) out.append('items[0][properties]' + k.slice(10), v);
+        else out.append(k, v);
+      }
+      out.set('items[1][id]', String(D.gift.id));
+      out.set('items[1][quantity]', '1');
+      return out;
+    };
 
     window.OCAPresetFlow = { open };
   })();

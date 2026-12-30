@@ -452,15 +452,22 @@ class ProductFormComponent extends Component {
       })
     );
 
-    const fetchCfg = fetchConfig('javascript', { body: formData });
+    // OneClickAudio: presets come with the free release guide (see snippets/oca-preset-flow.liquid).
+    const bodyPromise = window.OCAGiftBody
+      ? window.OCAGiftBody(formData).catch(() => formData)
+      : Promise.resolve(formData);
 
-    fetch(Theme.routes.cart_add_url, {
-      ...fetchCfg,
-      headers: {
-        ...fetchCfg.headers,
-        Accept: 'text/html',
-      },
-    })
+    bodyPromise
+      .then((body) => {
+        const fetchCfg = fetchConfig('javascript', { body });
+        return fetch(Theme.routes.cart_add_url, {
+          ...fetchCfg,
+          headers: {
+            ...fetchCfg.headers,
+            Accept: 'text/html',
+          },
+        });
+      })
       .then((response) => response.json())
       .then(async (response) => {
         if (response.status) {
