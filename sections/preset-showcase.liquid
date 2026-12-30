@@ -1,0 +1,406 @@
+{%- comment -%}
+  Choose your preset: cover carousel + raw/preset player on the left, details and buy button on the right.
+  One "Preset" block per product, one "DAW" block per logo. Fixed wording lives in locales (oca.ps_*).
+  The star line only appears once a block has a rating, a count AND a link to where the reviews can be read.
+{%- endcomment -%}
+{%- liquid
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign total = 0
+  for block in section.blocks
+    if block.type == 'preset'
+      assign total = total | plus: 1
+    endif
+  endfor
+-%}
+<preset-showcase class="ps" style="--ps-bg: {{ section.settings.background_color }}; --ps-ink: {{ section.settings.heading_color }}; --ps-muted: {{ section.settings.body_color }}; --ps-accent: {{ section.settings.accent_color }};">
+  <div class="ps__inner">
+    <h2 class="ps__head"><span>{{ 'oca.ps_choose' | t }}</span> {{ 'oca.ps_preset' | t }}</h2>
+
+    <div class="ps__grid">
+      <div class="ps__left">
+        <div class="ps__stage" data-ps-stage>
+          {%- assign n = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type != 'preset' -%}{%- continue -%}{%- endif -%}
+            {%- assign art = block.settings.image | default: block.settings.product.featured_image -%}
+            <button class="ps__card" type="button" data-ps-card="{{ n }}" data-pos="{% if n == 0 %}0{% elsif n == 1 %}1{% else %}far{% endif %}" aria-label="{{ block.settings.title | escape }}" {% if n == 0 %}aria-current="true"{% endif %}>
+              <span class="ps__disc" aria-hidden="true"><i></i></span>
+              {%- if art != blank -%}
+                {{ art | image_url: width: 1000 | image_tag: widths: '400, 700, 1000', sizes: '(min-width: 990px) 380px, 64vw', alt: '', loading: 'lazy', class: 'ps__img', draggable: 'false' }}
+              {%- endif -%}
+            </button>
+            {%- assign n = n | plus: 1 -%}
+          {%- endfor -%}
+          {%- if total > 1 -%}
+            <button class="ps__nav ps__nav--prev" type="button" data-ps-prev aria-label="{{ 'oca.prev_preset' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="ps__nav ps__nav--next" type="button" data-ps-next aria-label="{{ 'oca.next_preset' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          {%- endif -%}
+        </div>
+
+        {%- if total > 1 -%}
+          <div class="ps__dots" aria-hidden="true">
+            {%- for i in (1..total) -%}<span{% if i == 1 %} class="is-on"{% endif %}></span>{%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="ps__wave">
+          <div class="ps__bars" data-ps-bars aria-hidden="true"></div>
+          <input class="ps__seek" type="range" min="0" max="1000" value="0" data-ps-seek aria-label="{{ 'oca.seek' | t }}">
+          <span class="ps__time" data-ps-time>0:00</span>
+        </div>
+
+        <div class="ps__controls">
+          <div class="ps__switch" data-mode="raw">
+            <span class="ps__knob" aria-hidden="true"></span>
+            <button type="button" data-ps-mode="raw" aria-pressed="true">{{ 'oca.ps_raw' | t }}</button>
+            <button type="button" data-ps-mode="preset" aria-pressed="false">{{ 'oca.ps_with' | t }}</button>
+          </div>
+          <button class="ps__play" type="button" data-ps-play aria-label="{{ 'oca.play' | t }}" data-play="{{ 'oca.play' | t }}" data-pause="{{ 'oca.pause' | t }}">
+            <svg class="ps__i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg class="ps__i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ps__panels" aria-live="polite">
+        {%- assign n = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'preset' -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign p = block.settings.product
+            assign v = p.selected_or_first_available_variant
+            assign blurb = block.settings.blurb
+            assign feats = block.settings.features
+            if is_pt and block.settings.blurb_pt != blank
+              assign blurb = block.settings.blurb_pt
+            endif
+            if is_pt and block.settings.features_pt != blank
+              assign feats = block.settings.features_pt
+            endif
+            assign raw_src = ''
+            if block.settings.raw_audio contains '//'
+              assign raw_src = block.settings.raw_audio
+            elsif block.settings.raw_audio != blank
+              assign raw_src = block.settings.raw_audio | file_url
+            endif
+            assign wet_src = ''
+            if block.settings.preset_audio contains '//'
+              assign wet_src = block.settings.preset_audio
+            elsif block.settings.preset_audio != blank
+              assign wet_src = block.settings.preset_audio | file_url
+            endif
+            assign accent = block.settings.title_accent | escape
+            assign title = block.settings.title | escape
+            if accent != blank
+              assign wrapped = '<em>' | append: accent | append: '</em>'
+              assign title = title | replace: accent, wrapped
+            endif
+          -%}
+          <article class="ps__panel{% if n == 0 %} is-on{% endif %}" data-ps-panel="{{ n }}" data-raw="{{ raw_src }}" data-wet="{{ wet_src }}" {% if n > 0 %}inert{% endif %} {{ block.shopify_attributes }}>
+            <p class="ps__kicker">{{ 'oca.ps_kind' | t }}{% if block.settings.best_seller %} <b>{{ 'oca.ps_best' | t }}</b>{% endif %}</p>
+            <h3 class="ps__title">{{ title }}</h3>
+
+            <div class="ps__daws">
+              {%- assign daw_n = 0 -%}
+              {%- assign daw_last = '' -%}
+              {%- assign allow = block.settings.daws | downcase | replace: ', ', ',' | split: ',' -%}
+              {%- for daw in section.blocks -%}
+                {%- if daw.type != 'daw' -%}{%- continue -%}{%- endif -%}
+                {%- assign key = daw.settings.name | downcase | strip -%}
+                {%- if allow.size > 0 -%}{%- unless allow contains key -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+                {%- assign daw_n = daw_n | plus: 1 -%}
+                {%- assign daw_last = daw.settings.name -%}
+                {%- if daw.settings.logo != blank -%}
+                  {{ daw.settings.logo | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '32px', alt: daw.settings.name, loading: 'lazy', class: 'ps__daw' }}
+                {%- endif -%}
+              {%- endfor -%}
+              <span>{% if daw_n == 1 %}{{ 'oca.ps_made_for' | t: daw: daw_last }}{% elsif daw_n > 1 %}{{ 'oca.ps_works_in' | t: number: daw_n }}{% endif %}</span>
+            </div>
+
+            {%- if block.settings.rating != blank and block.settings.reviews_count != blank and block.settings.reviews_url != blank -%}
+              {%- assign pct = block.settings.rating | times: 20.0 -%}
+              <a class="ps__stars" href="{{ block.settings.reviews_url }}">
+                <span class="ps__star-row" style="--pct: {{ pct }}%" aria-hidden="true"></span>
+                <span>{{ 'oca.ps_reviews' | t: rating: block.settings.rating, number: block.settings.reviews_count }}</span>
+              </a>
+            {%- endif -%}
+
+            {%- if v != blank -%}
+              <p class="ps__price"><strong>{{ v.price | money }}</strong>{% if v.compare_at_price > v.price %} <s>{{ v.compare_at_price | money }}</s>{% endif %} <span>{{ 'oca.ps_once' | t }}</span></p>
+            {%- endif -%}
+            {%- if blurb != blank -%}<p class="ps__blurb">{{ blurb }}</p>{%- endif -%}
+
+            {%- if feats != blank -%}
+              <ul class="ps__feats" role="list">
+                {%- assign lines = feats | newline_to_br | split: '<br />' -%}
+                {%- for line in lines -%}
+                  {%- assign parts = line | strip | split: '|' -%}
+                  {%- if parts[0] == blank -%}{%- continue -%}{%- endif -%}
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L20 7"/></svg><span><b>{{ parts[0] | strip }}</b>{% if parts[1] != blank %}<small>{{ parts[1] | strip }}</small>{% endif %}</span></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            <div class="ps__buy">
+              <a class="ps__cta" href="{{ p.url | default: '#' }}" {% if p != blank %}data-oca-flow="{{ p.handle }}" aria-haspopup="dialog"{% endif %}>{{ 'oca.ps_get' | t }}</a>
+              <a class="ps__more" href="{{ p.url | default: '#' }}">{{ 'oca.order_learn' | t }}</a>
+            </div>
+          </article>
+          {%- assign n = n | plus: 1 -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+  <audio data-ps-audio="raw" preload="none" loop playsinline></audio>
+  <audio data-ps-audio="wet" preload="none" loop playsinline></audio>
+</preset-showcase>
+
+<script>
+  (() => {
+    if (customElements.get('preset-showcase')) return;
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    customElements.define('preset-showcase', class extends HTMLElement {
+      connectedCallback() {
+        if (this.ready) return;
+        this.ready = true;
+        const $ = (s) => this.querySelector(s), $$ = (s) => [...this.querySelectorAll(s)];
+        this.cards = $$('[data-ps-card]'); this.panels = $$('[data-ps-panel]'); this.dots = $$('.ps__dots span');
+        this.raw = $('[data-ps-audio="raw"]'); this.wet = $('[data-ps-audio="wet"]');
+        this.seek = $('[data-ps-seek]'); this.time = $('[data-ps-time]'); this.bars = $('[data-ps-bars]');
+        this.playBtn = $('[data-ps-play]'); this.sw = $('.ps__switch');
+        this.mode = 'raw'; this.i = 0;
+        const n = this.cards.length;
+        $('[data-ps-prev]')?.addEventListener('click', () => this.go(this.i - 1));
+        $('[data-ps-next]')?.addEventListener('click', () => this.go(this.i + 1));
+        const stage = $('[data-ps-stage]');
+        let x0 = null, swiped = false;
+        stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; swiped = false; });
+        window.addEventListener('pointerup', (e) => {
+          if (x0 === null) return;
+          const dx = e.clientX - x0; x0 = null;
+          if (n > 1 && Math.abs(dx) > 40) { swiped = true; this.go(this.i + (dx < 0 ? 1 : -1)); setTimeout(() => { swiped = false; }, 50); }
+        });
+        window.addEventListener('pointercancel', () => { x0 = null; });
+        this.cards.forEach((c, k) => c.addEventListener('click', () => { if (swiped) return; if (k === this.i) this.toggle(); else this.go(k); }));
+        this.addEventListener('keydown', (e) => {
+          if (e.target === this.seek || n < 2) return;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.i + 1); }
+        });
+        $$('[data-ps-mode]').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.psMode)));
+        this.playBtn.addEventListener('click', () => this.toggle());
+        this.seek.addEventListener('input', () => {
+          const a = this.cur(); if (!a.duration) return;
+          a.currentTime = (this.seek.value / 1000) * a.duration; this.paint();
+        });
+        [this.raw, this.wet].forEach((a) => {
+          ['play', 'pause'].forEach((t) => a.addEventListener(t, () => this.state()));
+          ['timeupdate', 'loadedmetadata'].forEach((t) => a.addEventListener(t, () => { if (a === this.cur()) this.paint(); }));
+        });
+        this.load();
+      }
+      cur() { return this.mode === 'raw' ? this.raw : this.wet; }
+      load() {
+        const p = this.panels[this.i]; if (!p) return;
+        this.raw.pause(); this.wet.pause();
+        this.raw.src = p.dataset.raw; this.wet.src = p.dataset.wet;
+        this.raw.preload = 'metadata'; this.wet.preload = 'metadata';
+        let s = 7 + this.i * 7919, html = '';
+        for (let k = 0; k < 64; k++) {
+          s = (s * 1103515245 + 12345) % 2147483648;
+          html += '<i style="height:' + Math.round(18 + 82 * (0.35 + 0.65 * (s / 2147483648)) * (0.45 + 0.55 * Math.sin(Math.PI * (k + 0.5) / 64))) + '%"></i>';
+        }
+        this.bars.innerHTML = html;
+        this.paint();
+      }
+      go(k) {
+        const n = this.cards.length, was = !this.cur().paused;
+        k = (k + n) % n; if (k === this.i) return;
+        this.i = k;
+        this.cards.forEach((c, j) => {
+          let d = (j - k + n) % n; if (d > n / 2 || (n === 2 && k === 1 && d === 1)) d -= n;
+          c.dataset.pos = Math.abs(d) <= 1 ? d : 'far';
+          if (j === k) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+        });
+        this.panels.forEach((p, j) => { p.classList.toggle('is-on', j === k); p.inert = j !== k; });
+        this.dots.forEach((d, j) => d.classList.toggle('is-on', j === k));
+        this.load();
+        if (was) this.cur().play().catch(() => {});
+      }
+      toggle() {
+        const a = this.cur();
+        if (a.paused) { (a === this.raw ? this.wet : this.raw).preload = 'auto'; a.play().catch(() => {}); } else a.pause();
+      }
+      setMode(m) {
+        if (m === this.mode) return;
+        const from = this.cur(), on = !from.paused, t = from.currentTime;
+        this.mode = m; from.pause();
+        const to = this.cur();
+        const start = () => { to.currentTime = t; if (on) to.play().catch(() => {}); this.paint(); };
+        if (to.readyState >= 1) start(); else { to.addEventListener('loadedmetadata', start, { once: true }); to.preload = 'auto'; to.load(); }
+        this.sw.dataset.mode = m;
+        this.sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.psMode === m)));
+      }
+      state() {
+        const on = !this.cur().paused;
+        this.classList.toggle('is-playing', on);
+        this.playBtn.setAttribute('aria-label', on ? this.playBtn.dataset.pause : this.playBtn.dataset.play);
+      }
+      paint() {
+        const a = this.cur(), d = a.duration || 0, f = d ? a.currentTime / d : 0;
+        this.seek.value = Math.round(f * 1000);
+        this.time.textContent = fmt(a.currentTime) + ' / ' + fmt(d);
+        this.seek.setAttribute('aria-valuetext', this.time.textContent);
+        [...this.bars.children].forEach((b, k) => b.classList.toggle('on', k < f * 64));
+      }
+    });
+  })();
+</script>
+
+<style>
+  .ps { display: block; background: var(--ps-bg); color: var(--ps-muted); padding: 64px var(--page-margin, 24px) 72px; overflow: hidden; }
+  .ps__inner { max-width: 1160px; margin-inline: auto; }
+  .ps__head { margin: 0 0 20px; font-family: var(--font-heading--family, inherit); font-size: clamp(56px, 8vw, 104px); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; text-transform: uppercase; color: var(--ps-ink); }
+  .ps__head span { display: block; margin-block-end: 6px; font-size: 0.34em; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; text-transform: none; color: var(--ps-muted); }
+  .ps__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .ps__left { min-width: 0; }
+
+  .ps__stage { position: relative; height: clamp(270px, 33vw, 400px); perspective: 1300px; clip-path: inset(-60px -24px); touch-action: pan-y; user-select: none; }
+  .ps__stage::before { content: ''; position: absolute; inset: 8% 16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(18 66 253 / 0.3), transparent); filter: blur(18px); }
+  .ps__card { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; width: min(64%, 400px); aspect-ratio: 1120 / 957; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, filter 0.5s ease; }
+  .ps__card[data-pos='0'] { z-index: 3; transform: translate(-54%, -50%) rotateY(7deg); }
+  .ps__card[data-pos='1'] { z-index: 2; opacity: 0.5; filter: saturate(0.7); transform: translate(-3%, -50%) scale(0.7) rotateY(-32deg); -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 98%); mask-image: linear-gradient(90deg, #000 45%, transparent 98%); }
+  .ps__card[data-pos='-1'] { z-index: 2; opacity: 0.5; filter: saturate(0.7); transform: translate(-97%, -50%) scale(0.7) rotateY(32deg); -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent 98%); mask-image: linear-gradient(270deg, #000 45%, transparent 98%); }
+  .ps__card[data-pos='far'] { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.5); }
+  .ps__card:not([data-pos='0']):hover { opacity: 0.8; }
+  .ps__card:focus-visible { outline: 3px solid var(--ps-accent); outline-offset: 6px; border-radius: 16px; }
+  .ps__img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 26px 50px rgb(11 16 32 / 0.3); }
+  .ps__disc { position: absolute; inset-block: 6%; inset-inline-end: 3%; aspect-ratio: 1; opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }
+  .ps__card[data-pos='0'] .ps__disc { opacity: 1; transform: translateX(14%); }
+  .is-playing .ps__card[data-pos='0'] .ps__disc { transform: translateX(42%); }
+  .ps__disc i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, var(--ps-bg) 0 7%, #fff 7.5% 9%, #0b1020 9.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 5px), conic-gradient(#1242fd, #8fb0ff, #0b1020, #1242fd, #dfe8ff, #1242fd, #0b1020, #8fb0ff, #1242fd); box-shadow: 0 14px 30px rgb(11 16 32 / 0.3); animation: ps-spin 3.2s linear infinite paused; }
+  .is-playing .ps__card[data-pos='0'] .ps__disc i { animation-play-state: running; }
+  @keyframes ps-spin { to { transform: rotate(360deg); } }
+
+  .ps__nav { position: absolute; z-index: 5; inset-block-start: 50%; width: 48px; height: 48px; margin: -24px 0 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--ps-ink); box-shadow: 0 8px 22px rgb(11 16 32 / 0.18); cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+  .ps__nav--prev { inset-inline-start: 0; }
+  .ps__nav--next { inset-inline-end: 0; }
+  .ps__nav:hover { background: var(--ps-accent); color: #fff; }
+  .ps__nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ps__dots { display: flex; justify-content: center; gap: 6px; margin-block: 14px 16px; }
+  .ps__dots span { width: 8px; height: 6px; border-radius: 6px; background: #c9c9c4; transition: width 0.3s ease, background 0.3s ease; }
+  .ps__dots .is-on { width: 28px; background: var(--ps-accent); }
+
+  .ps__wave { position: relative; display: flex; align-items: center; gap: 14px; margin-block-end: 14px; }
+  .ps__bars { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; gap: 3px; }
+  .ps__bars i { flex: 1; min-width: 0; border-radius: 3px; background: #c4c6cc; }
+  .ps__bars i.on { background: var(--ps-accent); }
+  .ps__seek { position: absolute; inset-block: 0; inset-inline: 0 92px; width: calc(100% - 92px); height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ps__wave:has(.ps__seek:focus-visible) .ps__bars { outline: 2px solid var(--ps-accent); outline-offset: 4px; border-radius: 6px; }
+  .ps__time { flex: 0 0 78px; text-align: end; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ps__controls { display: flex; gap: 10px; }
+  .ps__switch { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 18px; background: linear-gradient(180deg, #2f5bff, var(--ps-accent)); }
+  .ps__knob { position: absolute; inset-block: 5px; inset-inline-start: 5px; width: calc(50% - 5px); border-radius: 14px; background: #fff; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ps__switch[data-mode='preset'] .ps__knob { transform: translateX(100%); }
+  .ps__switch button { position: relative; min-height: 48px; padding: 0 8px; border: 0; border-radius: 14px; background: none; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: color 0.25s ease; }
+  .ps__switch button[aria-pressed='true'] { color: var(--ps-accent); }
+  .ps__play { flex: 0 0 58px; height: 58px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 18px; background: #0b1020; color: #fff; cursor: pointer; transition: transform 0.2s ease; }
+  .ps__play:hover { transform: scale(1.05); }
+  .ps__play svg { width: 26px; height: 26px; fill: currentColor; }
+  .ps__i-pause, .is-playing .ps__i-play { display: none; }
+  .is-playing .ps__i-pause { display: block; }
+  .ps__switch button:focus-visible, .ps__play:focus-visible, .ps__nav:focus-visible, .ps__cta:focus-visible, .ps__more:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+
+  .ps__panels { display: grid; min-width: 0; }
+  .ps__panel { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateX(18px); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
+  .ps__panel.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .ps__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .ps__kicker b { padding: 4px 11px; border-radius: 99px; background: var(--ps-accent); color: #fff; font-size: 13px; font-weight: 800; }
+  .ps__title { margin: 0 0 16px; font-family: var(--font-heading--family, inherit); font-size: clamp(34px, 4vw, 52px); font-weight: 900; line-height: 1; letter-spacing: -0.045em; color: var(--ps-ink); }
+  .ps__title em { font-style: normal; color: var(--ps-accent); }
+  .ps__daws { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 14px; font-size: 15px; font-weight: 600; }
+  .ps__daw { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
+  .ps__stars { display: inline-flex; align-items: center; gap: 12px; margin-block-end: 14px; color: var(--ps-ink); font-size: 16px; font-weight: 800; text-decoration: none; }
+  .ps__stars > span:last-child { border-block-end: 2px solid var(--ps-accent); }
+  .ps__star-row { width: 110px; height: 20px; background: linear-gradient(90deg, var(--ps-accent) var(--pct), #c9c9c4 var(--pct)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 1l2.8 6 6.6.8-4.9 4.5 1.3 6.5L11 15.6l-5.8 3.2 1.3-6.5L1.6 7.8 8.2 7z'/%3E%3C/svg%3E") 0 0 / 22px 20px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 1l2.8 6 6.6.8-4.9 4.5 1.3 6.5L11 15.6l-5.8 3.2 1.3-6.5L1.6 7.8 8.2 7z'/%3E%3C/svg%3E") 0 0 / 22px 20px repeat-x; }
+  .ps__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+  .ps__price strong { font-size: clamp(38px, 4vw, 50px); font-weight: 900; letter-spacing: -0.045em; line-height: 1; color: var(--ps-ink); }
+  .ps__blurb { max-width: 44ch; margin: 0 0 20px; font-size: 18px; line-height: 1.5; }
+  .ps__feats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .ps__feats li { display: flex; gap: 10px; margin: 0; }
+  .ps__feats svg { flex: 0 0 20px; width: 20px; height: 20px; fill: none; stroke: var(--ps-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .ps__feats b { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; letter-spacing: -0.015em; color: var(--ps-ink); }
+  .ps__feats small { display: block; margin-block-start: 3px; font-size: 14px; line-height: 1.35; }
+  .ps__buy { display: flex; gap: 10px; }
+  .ps__cta, .ps__more { display: grid; place-items: center; min-height: 58px; padding: 0 22px; border-radius: 18px; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .ps__cta { flex: 1.5; background: linear-gradient(180deg, #2f5bff, var(--ps-accent)); color: #fff; box-shadow: 0 12px 26px rgb(18 66 253 / 0.3); }
+  .ps__more { flex: 1; background: #0b1020; color: #fff; }
+  .ps__cta:hover, .ps__more:hover { transform: translateY(-2px); color: #fff; }
+
+  @media screen and (max-width: 989px) {
+    .ps { padding-block: 44px 52px; }
+    .ps__grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+    .ps__stage { height: clamp(250px, 66vw, 420px); }
+    .ps__card[data-pos='0'] { transform: translate(-52%, -50%) rotateY(7deg); }
+  }
+  @media screen and (max-width: 420px) {
+    .ps__feats { gap: 16px 12px; }
+    .ps__feats b { font-size: 15px; }
+    .ps__bars { gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ps *, .ps *::before { transition: none !important; }
+    .ps__disc i { animation: none; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Preset showcase",
+  "tag": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "#111111" },
+    { "type": "color", "id": "body_color", "label": "Text", "default": "#5f5f5c" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#1242fd" }
+  ],
+  "blocks": [
+    {
+      "type": "preset",
+      "name": "Preset",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "image", "label": "Cover", "info": "Leave empty to use the product image." },
+        { "type": "text", "id": "title", "label": "Title", "default": "The Preset" },
+        { "type": "text", "id": "title_accent", "label": "Words in blue", "info": "Must match part of the title." },
+        { "type": "checkbox", "id": "best_seller", "label": "Show #1 best seller", "default": false },
+        { "type": "text", "id": "daws", "label": "DAWs", "info": "Names separated by commas. Empty shows all." },
+        { "type": "textarea", "id": "blurb", "label": "Short description" },
+        { "type": "textarea", "id": "features", "label": "Check marks", "info": "One per line: Title | detail" },
+        { "type": "textarea", "id": "blurb_pt", "label": "Short description (Portuguese)" },
+        { "type": "textarea", "id": "features_pt", "label": "Check marks (Portuguese)" },
+        { "type": "header", "content": "Audio" },
+        { "type": "text", "id": "raw_audio", "label": "Raw audio file", "info": "File name from Settings > Files, or a full link." },
+        { "type": "text", "id": "preset_audio", "label": "Preset audio file" },
+        { "type": "header", "content": "Reviews" },
+        { "type": "text", "id": "rating", "label": "Star rating", "info": "For example 4.9" },
+        { "type": "text", "id": "reviews_count", "label": "Number of reviews" },
+        { "type": "url", "id": "reviews_url", "label": "Link to the reviews", "info": "The stars only show once this is filled in, so shoppers can read them." }
+      ]
+    },
+    {
+      "type": "daw",
+      "name": "DAW",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "image_picker", "id": "logo", "label": "Logo" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Preset showcase" }]
+}
+{% endschema %}

@@ -218,7 +218,8 @@
         "panel_text_color": "#ffffff",
         "title_size": 76,
         "title_size_mobile": 46
-      }
+      },
+      "disabled": true
     },
     "product_grid_YcwGd4": {
       "type": "product-grid",
@@ -251,7 +252,8 @@
         "heading_color": "#111111",
         "body_color": "#6b6b68",
         "line_color": "#d9d9d4"
-      }
+      },
+      "disabled": true
     },
     "product_list_fa6P9H": {
       "type": "product-list",
@@ -594,15 +596,150 @@
         "heading_size_mobile": 44,
         "question_size": 19
       }
+    },
+    "preset_showcase": {
+      "type": "preset-showcase",
+      "name": "Choose your preset",
+      "blocks": {
+        "gabe": {
+          "type": "preset",
+          "settings": {
+            "product": "gabe-chain",
+            "image": "shopify://shop_images/GABE_CHAIN_PRESET.jpg",
+            "title": "The Gabe Chain",
+            "title_accent": "Gabe Chain",
+            "best_seller": true,
+            "daws": "",
+            "blurb": "Radio-ready vocals without an engineer or a studio session.",
+            "features": "Ready in 60 seconds | Drag it in, sing, done\nNo plugins to buy | Stock and free plugin versions\nFits your genre | Hip-hop, R&B, pop, indie\nYours forever | One-time payment",
+            "blurb_pt": "Voz pronta pra rádio, sem engenheiro e sem sessão de estúdio.",
+            "features_pt": "Pronto em 60 segundos | Arraste, cante, pronto\nSem comprar plugins | Versões stock e plugins grátis\nCombina com seu gênero | Trap, funk, R&B, pop\nSeu pra sempre | Pagamento único",
+            "raw_audio": "Bandit_DRY.wav",
+            "preset_audio": "Bandit_WET.wav",
+            "rating": "4.9",
+            "reviews_count": "1,590",
+            "reviews_url": ""
+          }
+        },
+        "entry": {
+          "type": "preset",
+          "settings": {
+            "product": "the-entry-log-preset",
+            "title": "The Entry Log",
+            "title_accent": "Entry Log",
+            "best_seller": false,
+            "daws": "FL Studio",
+            "blurb": "Warm lo-fi character with a mainstream finish.",
+            "features": "Two editions | Pro and Stock + Free\nNo plugins to buy | With the Stock + Free edition\nHeard on a real song | No Good at Goodbyes, Caleb Osorio\nYours forever | One-time payment",
+            "blurb_pt": "Textura lo-fi quente com acabamento mainstream.",
+            "features_pt": "Duas edições | Pro e Stock + Free\nSem comprar plugins | Na edição Stock + Free\nUsado em música real | No Good at Goodbyes, Caleb Osorio\nSeu pra sempre | Pagamento único",
+            "raw_audio": "jaydes-lofi-raw.mp3",
+            "preset_audio": "jaydes-lofi-preset.mp3"
+          }
+        },
+        "fl": {
+          "type": "daw",
+          "settings": {
+            "name": "FL Studio",
+            "logo": "shopify://shop_images/daw-fl-studio.png"
+          }
+        },
+        "ab": {
+          "type": "daw",
+          "settings": {
+            "name": "Ableton Live",
+            "logo": "shopify://shop_images/daw-ableton.png"
+          }
+        },
+        "lo": {
+          "type": "daw",
+          "settings": {
+            "name": "Logic Pro",
+            "logo": "shopify://shop_images/daw-logic-pro.png"
+          }
+        },
+        "bl": {
+          "type": "daw",
+          "settings": {
+            "name": "BandLab",
+            "logo": "shopify://shop_images/daw-bandlab.png"
+          }
+        }
+      },
+      "block_order": [
+        "gabe",
+        "entry",
+        "fl",
+        "ab",
+        "lo",
+        "bl"
+      ],
+      "settings": {
+        "background_color": "#f1f1ef",
+        "heading_color": "#111111",
+        "body_color": "#5f5f5c",
+        "accent_color": "#1242fd"
+      }
+    },
+    "preset_closer": {
+      "type": "preset-closer",
+      "name": "Closing banner",
+      "blocks": {
+        "fl": {
+          "type": "daw",
+          "settings": {
+            "name": "FL Studio",
+            "logo": "shopify://shop_images/daw-fl-studio.png"
+          }
+        },
+        "ab": {
+          "type": "daw",
+          "settings": {
+            "name": "Ableton Live",
+            "logo": "shopify://shop_images/daw-ableton.png"
+          }
+        },
+        "lo": {
+          "type": "daw",
+          "settings": {
+            "name": "Logic Pro",
+            "logo": "shopify://shop_images/daw-logic-pro.png"
+          }
+        },
+        "bl": {
+          "type": "daw",
+          "settings": {
+            "name": "BandLab",
+            "logo": "shopify://shop_images/daw-bandlab.png"
+          }
+        }
+      },
+      "block_order": [
+        "fl",
+        "ab",
+        "lo",
+        "bl"
+      ],
+      "settings": {
+        "product": "gabe-chain",
+        "image": "shopify://shop_images/GABE_CHAIN_PRESET.jpg",
+        "background_color": "#f2f2ee",
+        "accent_color": "#1242fd",
+        "rating": "4.9",
+        "reviews_count": "1,590",
+        "reviews_url": ""
+      }
     }
   },
   "order": [
     "hero_dual_video_WpYMX9",
     "hero_jVaWmY",
+    "preset_showcase",
     "preset_ab_player_GAwyiF",
     "product_grid_YcwGd4",
     "product_list_fa6P9H",
     "artist_video_carousel_1_iEzYKG",
-    "faq_buying_aUpQHi"
+    "faq_buying_aUpQHi",
+    "preset_closer"
   ]
 }
