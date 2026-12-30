@@ -317,7 +317,8 @@
         "card_color": "#0d1231",
         "card_text_color": "#ffffff",
         "headline_size": 84,
-        "headline_size_mobile": 40
+        "headline_size_mobile": 40,
+        "bundle_note": "Add a 2nd song, save 10%. 3+ songs, save 15%."
       }
     }
   },

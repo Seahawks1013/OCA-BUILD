@@ -623,10 +623,6 @@
       // Built with DOM nodes rather than innerHTML so merchant text is never parsed as markup
       this.metaEl.replaceChildren();
       if (artist || tag || credit) {
-        const dot = document.createElement('span');
-        dot.className = 'avc__dot';
-        this.metaEl.append(dot);
-
         const parts = [];
         if (artist) {
           const strong = document.createElement('strong');

@@ -1,0 +1,174 @@
+{%- comment -%}
+  Bundle price for mixing services.
+  Shows the live total for the quantity picked (plus any mixing services already in
+  the cart) with the automatic bundle discount: 2 songs 10% off, 3+ songs 15% off.
+  Renders nothing for products whose type is not the one set below, so it is safe
+  to leave on the shared product template.
+{%- endcomment -%}
+{%- liquid
+  assign p = closest.product
+  assign svc_type = block.settings.product_type | default: 'Mixing Service'
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+-%}
+{%- if p != blank and p.type == svc_type -%}
+  <oca-bundle-price
+    class="oca-bundle"
+    data-unit="{{ p.selected_or_first_available_variant.price }}"
+    data-currency="{{ cart.currency.iso_code }}"
+    data-locale="{{ request.locale.iso_code }}"
+    data-type="{{ svc_type | escape }}"
+    data-pt="{{ is_pt }}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="oca-bundle__head">
+      <span class="oca-bundle__tag" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>
+      </span>
+      <span class="oca-bundle__title">{% if is_pt %}Pacote com desconto{% else %}Bundle and save{% endif %}</span>
+    </div>
+
+    <ul class="oca-bundle__tiers" role="list">
+      <li class="oca-bundle__tier" data-tier="1">
+        <span class="oca-bundle__tier-qty">{% if is_pt %}1 música{% else %}1 song{% endif %}</span>
+        <span class="oca-bundle__tier-val">{% if is_pt %}Preço cheio{% else %}Full price{% endif %}</span>
+      </li>
+      <li class="oca-bundle__tier" data-tier="2">
+        <span class="oca-bundle__tier-qty">{% if is_pt %}2 músicas{% else %}2 songs{% endif %}</span>
+        <span class="oca-bundle__tier-val">10% off</span>
+      </li>
+      <li class="oca-bundle__tier" data-tier="3">
+        <span class="oca-bundle__tier-qty">{% if is_pt %}3+ músicas{% else %}3+ songs{% endif %}</span>
+        <span class="oca-bundle__tier-val">15% off</span>
+      </li>
+    </ul>
+
+    <div class="oca-bundle__total" aria-live="polite">
+      <span class="oca-bundle__label" data-label>{% if is_pt %}Total{% else %}Total{% endif %}</span>
+      <span class="oca-bundle__amount">
+        <s class="oca-bundle__compare" data-compare hidden></s>
+        <strong data-total>{{ p.selected_or_first_available_variant.price | money }}</strong>
+      </span>
+    </div>
+    <p class="oca-bundle__note" data-note>
+      {% if is_pt %}Adicione uma 2ª música e economize 10%. 3 ou mais economizam 15%.{% else %}Add a 2nd song to save 10%. 3 or more save 15%.{% endif %}
+    </p>
+  </oca-bundle-price>
+
+  <style>
+    .oca-bundle {
+      display: block;
+      inline-size: 100%;
+      padding: 16px 18px;
+      border: 1px solid rgb(17 65 251 / 0.35);
+      border-radius: 14px;
+      background: rgb(17 65 251 / 0.05);
+    }
+    .oca-bundle__head { display: flex; align-items: center; gap: 8px; margin-block-end: 12px; color: #1141fb; }
+    .oca-bundle__title { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .oca-bundle__tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .oca-bundle__tier {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgb(0 0 0 / 0.12); background: #fff;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .oca-bundle__tier-qty { font-size: 13px; font-weight: 600; }
+    .oca-bundle__tier-val { font-size: 12px; opacity: 0.75; }
+    .oca-bundle__tier.is-active { border-color: #1141fb; background: #1141fb; color: #fff; }
+    .oca-bundle__tier.is-active .oca-bundle__tier-val { opacity: 0.9; }
+    .oca-bundle__total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .oca-bundle__label { font-size: 14px; font-weight: 600; }
+    .oca-bundle__amount { display: inline-flex; align-items: baseline; gap: 8px; }
+    .oca-bundle__amount strong { font-size: 22px; font-weight: 700; }
+    .oca-bundle__compare { font-size: 15px; opacity: 0.55; }
+    .oca-bundle__note { margin: 6px 0 0; font-size: 13px; opacity: 0.75; }
+    @media (prefers-reduced-motion: reduce) { .oca-bundle__tier { transition: none; } }
+  </style>
+
+  <script>
+    if (!customElements.get('oca-bundle-price')) {
+      customElements.define('oca-bundle-price', class extends HTMLElement {
+        connectedCallback() {
+          this.unit = Number(this.dataset.unit) || 0;
+          this.type = this.dataset.type;
+          this.pt = this.dataset.pt === 'true';
+          this.inCart = 0;
+          this.fmt = new Intl.NumberFormat(this.dataset.locale || undefined, { style: 'currency', currency: this.dataset.currency || 'USD' });
+          this.root = this.closest('.shopify-section') || document;
+          this.onChange = () => requestAnimationFrame(() => this.render());
+          ['input', 'change', 'click', 'keyup'].forEach((e) => this.root.addEventListener(e, this.onChange, true));
+          this.onCart = () => this.refreshCart();
+          document.addEventListener('cart:update', this.onCart);
+          this.root.addEventListener('submit', () => setTimeout(this.onCart, 1200), true);
+          this.refreshCart();
+          this.render();
+        }
+        disconnectedCallback() {
+          ['input', 'change', 'click', 'keyup'].forEach((e) => this.root.removeEventListener(e, this.onChange, true));
+          document.removeEventListener('cart:update', this.onCart);
+        }
+        qty() {
+          const input = this.root.querySelector('input[name="quantity"]');
+          const n = parseInt(input && input.value, 10);
+          return Number.isFinite(n) && n > 0 ? n : 1;
+        }
+        async refreshCart() {
+          try {
+            const res = await fetch((window.Shopify && Shopify.routes ? Shopify.routes.root : '/') + 'cart.js', { headers: { Accept: 'application/json' } });
+            const cart = await res.json();
+            this.inCart = (cart.items || []).filter((i) => i.product_type === this.type).reduce((s, i) => s + i.quantity, 0);
+          } catch (e) { this.inCart = 0; }
+          this.render();
+        }
+        render() {
+          const q = this.qty();
+          const total = q + this.inCart;
+          const pct = total >= 3 ? 15 : total >= 2 ? 10 : 0;
+          const full = this.unit * q;
+          const now = Math.round(full * (100 - pct) / 100);
+          this.querySelector('[data-total]').textContent = this.fmt.format(now / 100);
+          const cmp = this.querySelector('[data-compare]');
+          cmp.hidden = pct === 0;
+          cmp.textContent = this.fmt.format(full / 100);
+          const tier = total >= 3 ? 3 : total;
+          this.querySelectorAll('.oca-bundle__tier').forEach((li) => li.classList.toggle('is-active', Number(li.dataset.tier) === Math.min(tier, 3)));
+          const songs = (n) => this.pt ? (n === 1 ? '1 música' : n + ' músicas') : (n === 1 ? '1 song' : n + ' songs');
+          this.querySelector('[data-label]').textContent = this.pt ? 'Total para ' + songs(q) : 'Total for ' + songs(q);
+          let note;
+          if (this.pt) {
+            note = pct === 0 ? 'Adicione uma 2ª música e economize 10%. 3 ou mais economizam 15%.'
+              : pct === 10 ? 'Você economiza 10%. Adicione mais uma música para economizar 15%.'
+              : 'Você economiza 15%, o maior desconto.';
+            if (this.inCart > 0) note += ' Inclui ' + songs(this.inCart) + ' que já está no carrinho.';
+          } else {
+            note = pct === 0 ? 'Add a 2nd song to save 10%. 3 or more save 15%.'
+              : pct === 10 ? 'You save 10%. Add one more song to save 15%.'
+              : 'You save 15%, the best bundle price.';
+            if (this.inCart > 0) note += ' Counts the ' + songs(this.inCart) + ' already in your cart.';
+          }
+          this.querySelector('[data-note]').textContent = note;
+        }
+      });
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Bundle price",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "product_type",
+      "label": "Product type",
+      "default": "Mixing Service",
+      "info": "Only shows on products of this type. The discounts themselves are set in Shopify admin under Discounts."
+    }
+  ],
+  "presets": [{ "name": "Bundle price" }]
+}
+{% endschema %}

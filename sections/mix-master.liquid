@@ -394,6 +394,12 @@
                 </ul>
               {%- endif -%}
 
+              {%- if section.settings.bundle_note != blank -%}
+                <p class="mm__bundle">
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>
+                  <span>{{ section.settings.bundle_note }}</span>
+                </p>
+              {%- endif -%}
               <div class="mm__actions">
                 {%- assign svc = block.settings.product -%}
                 {%- if block.settings.primary_label != blank -%}
@@ -1268,6 +1274,23 @@
   .mm__tick svg { inline-size: 12px; block-size: 12px; }
 
   .mm__buy { display: contents; }
+  .mm__bundle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgb(17 65 251 / 0.22);
+    border: 1px solid rgb(17 65 251 / 0.7);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .mm__bundle svg { flex: 0 0 auto; color: #7d9bff; }
+  .mm__card .mm__bundle { margin-block-start: auto; }
+  .mm__card .mm__bundle + .mm__actions { margin-block-start: 0; }
   button.mm__btn { border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; }
   .mm__actions {
     display: flex;
@@ -1593,6 +1616,13 @@
       "id": "plans_headline",
       "label": "Headline",
       "default": "Choose your service."
+    },
+    {
+      "type": "text",
+      "id": "bundle_note",
+      "label": "Bundle note on each card",
+      "default": "Add a 2nd song, save 10%. 3+ songs, save 15%.",
+      "info": "Shows above the Buy now button. Leave blank to hide."
     },
     {
       "type": "richtext",

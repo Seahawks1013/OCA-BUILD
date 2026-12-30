@@ -298,12 +298,19 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "bundle_price_oca": {
+              "type": "bundle-price",
+              "settings": {
+                "product_type": "Mixing Service"
+              }
             }
           },
           "block_order": [
             "group_icgrde",
             "divider_VJhene",
             "variant_picker_R3rGDr",
+            "bundle_price_oca",
             "buy_buttons_eYQEYi",
             "text_aEtTtq"
           ]
