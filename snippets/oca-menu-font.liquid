@@ -2,6 +2,8 @@
   Header menu: Inter SemiBold at 15px (same font as the rest of the site, a touch lighter and bigger).
 {%- endcomment -%}
 <style>
+  {%- assign oca_menu_font = settings.type_body_font | font_modify: 'weight', '600' -%}
+  {%- if oca_menu_font -%}{{ oca_menu_font | font_face: font_display: 'swap' }}{%- endif -%}
   @media screen and (min-width: 750px) {
     .header .menu-list__link {
       font-family: var(--font-body--family);
