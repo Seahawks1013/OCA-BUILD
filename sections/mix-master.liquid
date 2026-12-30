@@ -53,6 +53,10 @@
 
     {%- comment -%} ---------- 1. HERO + TRUST ---------- {%- endcomment -%}
     <header class="mm__hero">
+      {%- assign show_order = false -%}
+      {%- if section.settings.hero_order and plan_count > 0 -%}{%- assign show_order = true -%}{%- endif -%}
+      <div class="mm__hero-top{% if show_order %} mm__hero-top--order{% endif %}">
+      <div class="mm__hero-copy">
       {%- if section.settings.hero_eyebrow != blank -%}
         <p class="mm__eyebrow" data-reveal>{{ section.settings.hero_eyebrow }}</p>
       {%- endif -%}
@@ -87,6 +91,10 @@
           <span class="mm__sr">{{ 'oca.opens_new_tab' | t }}</span>
         </a>
       {%- endif -%}
+
+      </div>
+      {%- if show_order -%}{%- render 'oca-mm-order', section: section -%}{%- endif -%}
+      </div>
 
       {%- if stat_count > 0 -%}
         <ul class="mm__stats" role="list">
@@ -1457,6 +1465,13 @@
     {
       "type": "header",
       "content": "1 · Hero"
+    },
+    {
+      "type": "checkbox",
+      "id": "hero_order",
+      "label": "Show quick order box",
+      "default": false,
+      "info": "Lists the services from your pricing cards next to the headline and goes straight to checkout."
     },
     {
       "type": "text",

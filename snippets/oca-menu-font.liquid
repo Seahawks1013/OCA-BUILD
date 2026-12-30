@@ -13,4 +13,14 @@
       letter-spacing: normal;
     }
   }
+  /* Easier to click: the whole height of the bar counts, and a slight mouse move no longer turns the click into a drag */
+  @media screen and (min-width: 750px) {
+    .header .menu-list__list-item:not([slot='overflow']) > .menu-list__link {
+      box-sizing: content-box;
+      padding-block: 12px;
+      margin-block: -12px;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+  }
 </style>

@@ -354,6 +354,14 @@
     }
   },
   "oca": {
+    "order_title": "Order your mix",
+    "order_service": "Choose a service",
+    "order_songs": "How many songs?",
+    "order_song_1": "1 song",
+    "order_song_2": "2 songs",
+    "order_song_3": "3 songs",
+    "order_button": "Order now",
+    "order_learn": "Learn more",
     "announce_1": "INSTANT DOWNLOADS!",
     "announce_2": "CUSTOM VOCAL PRESETS - NOW AVAILABLE",
     "announce_3": "CUSTOM MIXES - NOW AVAILABLE",

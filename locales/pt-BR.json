@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "blocks": {
     "load_video": "Carregar vídeo: {{ description }}",
@@ -352,6 +361,14 @@
     }
   },
   "oca": {
+    "order_title": "Peça sua mix",
+    "order_service": "Escolha um serviço",
+    "order_songs": "Quantas músicas?",
+    "order_song_1": "1 música",
+    "order_song_2": "2 músicas",
+    "order_song_3": "3 músicas",
+    "order_button": "Pedir agora",
+    "order_learn": "Saiba mais",
     "announce_1": "DOWNLOAD INSTANTÂNEO!",
     "announce_2": "PRESETS VOCAIS PERSONALIZADOS - JÁ DISPONÍVEIS",
     "announce_3": "MIXAGENS PERSONALIZADAS - JÁ DISPONÍVEIS",

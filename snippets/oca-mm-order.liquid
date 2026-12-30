@@ -1,0 +1,173 @@
+{%- comment -%}
+  Quick order box for the top of the Mixing Services page.
+  Lists the same services as the pricing cards (the section's plan blocks), then goes straight to checkout.
+  The 10% / 15% shown here match the store's automatic discounts "Bundle: 2 songs" and "Bundle: 3+ songs".
+{%- endcomment -%}
+{%- assign checkout_url = routes.cart_url | replace: '/cart', '/checkout' -%}
+<form class="mmo" action="{{ routes.cart_add_url }}" method="post" data-reveal style="--d:180ms" data-mmo aria-label="{{ 'oca.order_title' | t }}">
+  <input type="hidden" name="return_to" value="{{ checkout_url }}">
+  <p class="mmo__title">{{ 'oca.order_title' | t }}</p>
+
+  <fieldset class="mmo__set">
+    <legend class="mm__sr">{{ 'oca.order_service' | t }}</legend>
+    {%- assign first = true -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type != 'plan' -%}{%- continue -%}{%- endif -%}
+      {%- assign svc = block.settings.product -%}
+      {%- if svc == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign v = svc.selected_or_first_available_variant -%}
+      {%- unless v.available -%}{%- continue -%}{%- endunless -%}
+      {%- assign full2 = v.price | times: 2 -%}
+      {%- assign full3 = v.price | times: 3 -%}
+      {%- assign two = full2 | times: 90 | divided_by: 100 -%}
+      {%- assign three = full3 | times: 85 | divided_by: 100 -%}
+      <label class="mmo__svc">
+        <input
+          class="mmo__input"
+          type="radio"
+          name="id"
+          value="{{ v.id }}"
+          data-url="{{ svc.url }}"
+          data-t1="{{ v.price | money_without_trailing_zeros | strip_html | escape }}"
+          data-t2="{{ two | money_without_trailing_zeros | strip_html | escape }}"
+          data-t3="{{ three | money_without_trailing_zeros | strip_html | escape }}"
+          data-f2="{{ full2 | money_without_trailing_zeros | strip_html | escape }}"
+          data-f3="{{ full3 | money_without_trailing_zeros | strip_html | escape }}"
+          {% if first %}checked{% endif %}
+        >
+        <span class="mmo__dot" aria-hidden="true"></span>
+        <span class="mmo__name">{{ svc.title }}
+          {%- if block.settings.price_note != blank -%}<small>{{ block.settings.price_note }}</small>{%- endif -%}
+        </span>
+        <span class="mmo__price">{{ v.price | money_without_trailing_zeros }}</span>
+      </label>
+      {%- if first -%}
+        {%- assign first = false -%}
+        {%- assign start_total = v.price | money_without_trailing_zeros -%}
+        {%- assign start_url = svc.url -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </fieldset>
+
+  <fieldset class="mmo__set mmo__songs">
+    <legend class="mm__sr">{{ 'oca.order_songs' | t }}</legend>
+    <label class="mmo__qty"><input class="mmo__input" type="radio" name="quantity" value="1" checked><span>{{ 'oca.order_song_1' | t }}</span></label>
+    <label class="mmo__qty"><input class="mmo__input" type="radio" name="quantity" value="2"><span>{{ 'oca.order_song_2' | t }}<small>-10%</small></span></label>
+    <label class="mmo__qty"><input class="mmo__input" type="radio" name="quantity" value="3"><span>{{ 'oca.order_song_3' | t }}<small>-15%</small></span></label>
+  </fieldset>
+
+  <button type="submit" class="mmo__go">
+    <span>{{ 'oca.order_button' | t }}</span>
+    <span class="mmo__total" aria-live="polite"><s data-was hidden></s> <b data-total>{{ start_total }}</b></span>
+  </button>
+  <a class="mmo__learn" href="{{ start_url }}" data-learn>{{ 'oca.order_learn' | t }}</a>
+</form>
+
+<style>
+  .mmo {
+    inline-size: 100%;
+    max-inline-size: 560px;
+    margin-block-start: 2rem;
+    padding: 22px;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid var(--mm-line, #d9d9d4);
+    box-shadow: 0 18px 44px rgb(11 16 32 / 0.08);
+    color: var(--mm-ink, #111);
+    box-sizing: border-box;
+  }
+  .mmo__title { margin: 0 0 14px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: inherit; }
+  .mmo__set { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: 8px; }
+  .mmo__input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; margin: 0; }
+  .mmo .mmo__set .mmo__svc {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--mm-line, #d9d9d4);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .mmo .mmo__set .mmo__svc:hover { border-color: #9aa3b8; }
+  .mmo .mmo__set .mmo__svc:has(:checked) { border-color: var(--mm-accent, #1242fd); background: rgb(17 65 251 / 0.06); }
+  .mmo__svc:has(:focus-visible), .mmo__qty:has(:focus-visible) span { outline: 2px solid var(--mm-accent, #1242fd); outline-offset: 2px; }
+  .mmo__dot { flex: 0 0 auto; inline-size: 18px; block-size: 18px; border-radius: 50%; border: 1.5px solid #9aa3b8; box-sizing: border-box; transition: border 0.2s ease; }
+  :checked + .mmo__dot { border: 5.5px solid var(--mm-accent, #1242fd); }
+  .mmo__name { flex: 1 1 auto; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .mmo__name small { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 500; color: #5d5d5a; }
+  .mmo__price { font-size: 16px; font-weight: 800; white-space: nowrap; }
+  .mmo__songs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 12px 16px; }
+  .mmo .mmo__set .mmo__qty { position: relative; display: block; inline-size: 100%; margin: 0; cursor: pointer; }
+  .mmo__qty span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 6px;
+    min-block-size: 44px;
+    padding: 4px 6px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1.5px solid var(--mm-line, #d9d9d4);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .mmo__qty small { font-size: 12px; font-weight: 700; color: var(--mm-accent, #1242fd); }
+  .mmo__qty:hover span { border-color: #9aa3b8; }
+  .mmo__qty :checked + span { background: var(--mm-ink, #111); border-color: var(--mm-ink, #111); color: #fff; }
+  .mmo__qty :checked + span small { color: #a9bbff; }
+  .mmo__go {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--mm-accent, #1242fd);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s ease;
+  }
+  .mmo__go:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(17 65 251 / 0.32); }
+  .mmo__go:focus-visible { outline: 2px solid var(--mm-ink, #111); outline-offset: 3px; }
+  .mmo__total s { font-size: 13px; font-weight: 600; opacity: 0.85; margin-inline-end: 4px; }
+  .mmo__learn { display: block; margin-block-start: 10px; padding: 6px; text-align: center; font-size: 14px; font-weight: 600; color: var(--mm-ink, #111); text-decoration: underline; text-underline-offset: 3px; }
+  @media screen and (min-width: 1200px) {
+    .mm__hero-top--order { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 48px; align-items: center; }
+    .mm__hero-top--order .mmo { margin-block-start: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mmo__go { transition: none; } .mmo__go:hover { transform: none; } }
+</style>
+
+<script>
+  (() => {
+    const sync = (f) => {
+      const s = f.querySelector('[name="id"]:checked'), q = f.querySelector('[name="quantity"]:checked');
+      if (!s || !q) return;
+      f.querySelector('[data-total]').textContent = s.dataset['t' + q.value];
+      const was = f.querySelector('[data-was]');
+      was.hidden = q.value === '1';
+      was.textContent = s.dataset['f' + q.value] || '';
+      f.querySelector('[data-learn]').href = s.dataset.url;
+    };
+    document.querySelectorAll('[data-mmo]').forEach((f) => {
+      if (f.dataset.ready) return;
+      f.dataset.ready = '1';
+      f.addEventListener('change', () => sync(f));
+      sync(f);
+    });
+    // Coming back with the browser's Back button keeps old choices, so refresh the total
+    window.addEventListener('pageshow', () => document.querySelectorAll('[data-mmo]').forEach(sync));
+  })();
+</script>
