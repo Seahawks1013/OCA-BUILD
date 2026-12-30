@@ -128,7 +128,7 @@
               {%- endif -%}
             </span>
 
-            <span class="avc__play" aria-hidden="true">
+            <span class="avc__play" aria-hidden="true"{% unless has_shopify_video or has_external %} hidden{% endunless %}>
               <svg viewBox="0 0 24 24" focusable="false">
                 <path d="M9 6.5v11l9-5.5-9-5.5z" fill="currentColor"/>
               </svg>
@@ -415,6 +415,7 @@
   }
 
   .avc__play svg { inline-size: 30px; block-size: 30px; }
+  .avc__play[hidden] { display: none; }
 
   .avc__card:hover .avc__play { scale: 1.08; background: #fff; }
 
@@ -639,7 +640,7 @@
       let stage = slide.querySelector('.avc__inline');
       if (!stage) {
         const template = card.querySelector('template');
-        if (!template) return;
+        if (!template || !template.content.querySelector('video, iframe')) return;
         stage = document.createElement('div');
         stage.className = 'avc__inline';
         stage.setAttribute('data-oca-media-scope', '');
