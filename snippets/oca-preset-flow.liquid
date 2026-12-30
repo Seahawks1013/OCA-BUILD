@@ -444,7 +444,7 @@
         }
         const res = await fetch(root + 'cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items }) });
         if (!res.ok) throw new Error('add failed');
-        window.location.href = root + 'checkout';
+        window.location.href = '/checkout' + (D.locale ? '?locale=' + encodeURIComponent(D.locale) : '');
       } catch (err) {
         checkoutBtn.removeAttribute('aria-busy'); checkoutLabel.textContent = checkoutText;
         errEl.textContent = T.err; errEl.hidden = false;
