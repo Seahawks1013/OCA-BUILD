@@ -1,0 +1,35 @@
+{%- comment -%}
+  Site-wide media rules:
+  - Only one sound at a time: when any video or audio with sound starts, everything else with sound pauses.
+  - Scroll away and it stops: sound that is playing pauses once its section leaves the screen.
+  Muted background videos (like the hero) are left alone.
+{%- endcomment -%}
+<script>
+  (() => {
+    if (window.__ocaMediaGuard) return;
+    window.__ocaMediaGuard = true;
+    const isMedia = (n) => n instanceof HTMLMediaElement;
+    const audible = (m) => !m.muted && m.volume > 0;
+    const scopeOf = (m) => m.closest('[data-oca-media-scope]') || m.closest('.shopify-section') || m.parentElement;
+    const watched = new WeakSet();
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) return;
+        e.target.querySelectorAll('audio, video').forEach((m) => { if (!m.paused && audible(m)) m.pause(); });
+      });
+    }, { rootMargin: '-12% 0px -12% 0px' }) : null;
+
+    document.addEventListener('play', (e) => {
+      const m = e.target;
+      if (!isMedia(m) || !audible(m)) return;
+      document.querySelectorAll('audio, video').forEach((o) => { if (o !== m && !o.paused && audible(o)) o.pause(); });
+      const scope = scopeOf(m);
+      if (io && scope && !watched.has(scope)) { watched.add(scope); io.observe(scope); }
+    }, true);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'hidden') return;
+      document.querySelectorAll('audio, video').forEach((m) => { if (!m.paused && audible(m)) m.pause(); });
+    });
+  })();
+</script>

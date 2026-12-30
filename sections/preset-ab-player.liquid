@@ -438,6 +438,13 @@
           self.root.classList.remove('is-playing');
           if (self.playBtn) self.playBtn.setAttribute('aria-label', self.playBtn.dataset.labelPlay || 'Play');
         });
+        // Paused from outside (another video started, or the player scrolled away):
+        // keep the play button in step with the audio.
+        a.addEventListener('pause', function () {
+          if (k !== self.mode) return;
+          self.root.classList.remove('is-playing');
+          if (self.playBtn) self.playBtn.setAttribute('aria-label', self.playBtn.dataset.labelPlay || 'Play');
+        });
       });
 
       this.positionThumb();

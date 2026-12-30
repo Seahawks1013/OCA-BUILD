@@ -329,9 +329,35 @@
   .avc__track::-webkit-scrollbar { display: none; }
 
   .avc__slide {
+    position: relative;
     scroll-snap-align: start;
     min-inline-size: 0;
   }
+
+  /* Inline player: takes the card's exact spot, plays in place */
+  .avc__inline {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 2;
+    aspect-ratio: var(--avc-card-ratio, 3 / 4);
+    border-radius: var(--avc-card-radius, 20px);
+    overflow: hidden;
+    background: #000;
+    animation: avc-inline-in 0.35s ease both;
+  }
+  .avc__inline-video,
+  .avc__inline iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border: 0;
+    background: #000;
+  }
+  .avc__slide.is-inline .avc__card { visibility: hidden; }
+  @keyframes avc-inline-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .avc__inline { animation: none; } }
 
   /* ---------- Card ---------- */
   .avc__card {
@@ -578,8 +604,9 @@
       this.prevBtn = this.querySelector('[data-avc-prev]');
       this.nextBtn = this.querySelector('[data-avc-next]');
 
+      // Clips play right inside their card (no popup). See playInline().
       this.querySelectorAll('[data-avc-open]').forEach((card) => {
-        card.addEventListener('click', () => this.open(card));
+        card.addEventListener('click', () => this.playInline(card));
       });
 
       this.querySelector('[data-avc-close]')?.addEventListener('click', () => this.dialog.close());
@@ -604,6 +631,38 @@
 
     disconnectedCallback() {
       this.resizeObserver?.disconnect();
+    }
+
+    playInline(card) {
+      const slide = card.closest('.avc__slide');
+      if (!slide) return;
+      let stage = slide.querySelector('.avc__inline');
+      if (!stage) {
+        const template = card.querySelector('template');
+        if (!template) return;
+        stage = document.createElement('div');
+        stage.className = 'avc__inline';
+        stage.setAttribute('data-oca-media-scope', '');
+        stage.append(template.content.cloneNode(true));
+        const v = stage.querySelector('video');
+        if (v) {
+          v.removeAttribute('autoplay');
+          v.controls = true;
+          v.playsInline = true;
+          v.setAttribute('playsinline', '');
+          v.className = 'avc__inline-video';
+          if (card.dataset.artist) v.setAttribute('aria-label', card.dataset.artist);
+        }
+        slide.classList.add('is-inline');
+        card.tabIndex = -1;
+        card.setAttribute('aria-hidden', 'true');
+        slide.prepend(stage);
+      }
+      const video = stage.querySelector('video');
+      if (video) {
+        video.play().catch(() => {});
+        video.focus({ preventScroll: true });
+      }
     }
 
     open(card) {
