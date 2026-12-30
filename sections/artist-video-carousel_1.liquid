@@ -29,7 +29,7 @@
           <p class="avc__eyebrow">{{ section.settings.eyebrow }}</p>
         {%- endif -%}
         {%- if section.settings.heading != blank -%}
-          <h2 class="avc__heading">{{ section.settings.heading }}</h2>
+          <h2 class="avc__heading">{% if request.locale.iso_code contains "pt" and section.settings.heading_pt != blank %}{{ section.settings.heading_pt }}{% else %}{{ section.settings.heading }}{% endif %}</h2>
         {%- endif -%}
       </div>
 
@@ -573,6 +573,14 @@
     .avc__dialog[open] { animation: none; }
   }
 
+  /* Desktop: size the cards from the screen height so a whole 9:16 video fits */
+  @media screen and (min-width: 990px) {
+    .avc__inner {
+      --avc-fit: clamp(250px, calc((100dvh - 230px) * 0.5625), 380px);
+      max-width: min(var(--avc-max-width, 1400px), calc(var(--avc-per-view) * var(--avc-fit) + (var(--avc-per-view) - 1) * var(--avc-gap, 24px)));
+    }
+  }
+
   /* ---------- Mobile ---------- */
   @media screen and (max-width: 989px) {
     .avc__head-right { flex-basis: 100%; }
@@ -752,6 +760,11 @@
       "id": "heading",
       "label": "Heading",
       "default": "You've heard these already."
+    },
+    {
+      "type": "text",
+      "id": "heading_pt",
+      "label": "Heading (Portuguese)"
     },
     {
       "type": "richtext",

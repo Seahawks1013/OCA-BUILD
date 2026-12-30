@@ -354,8 +354,8 @@
     }
   },
   "oca": {
-    "pc_tonight": "tonight, sound",
-    "pc_pro": "Pro",
+    "pc_tonight": "drag, drop,",
+    "pc_pro": "Sound Pro",
     "pc_forever": "one-time, yours forever",
     "pc_get": "Get the {{ name }}",
     "pc_mix": "Need a mix and master?",

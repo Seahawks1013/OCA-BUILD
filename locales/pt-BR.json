@@ -361,8 +361,8 @@
     }
   },
   "oca": {
-    "pc_tonight": "hoje à noite, seu som",
-    "pc_pro": "Pro",
+    "pc_tonight": "arraste, solte,",
+    "pc_pro": "Som Pro",
     "pc_forever": "pagamento único, seu pra sempre",
     "pc_get": "Quero a {{ name }}",
     "pc_mix": "Precisa de mix e master?",

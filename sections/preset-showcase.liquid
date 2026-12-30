@@ -99,7 +99,7 @@
               assign title = title | replace: accent, wrapped
             endif
           -%}
-          <article class="ps__panel{% if n == 0 %} is-on{% endif %}" data-ps-panel="{{ n }}" data-raw="{{ raw_src }}" data-wet="{{ wet_src }}" {% if n > 0 %}inert{% endif %} {{ block.shopify_attributes }}>
+          <article class="ps__panel{% if n == 0 %} is-on{% endif %}" data-ps-panel="{{ n }}" {% if block.settings.accent != blank %}style="--ps-accent: {{ block.settings.accent }};" data-accent="{{ block.settings.accent }}"{% endif %} data-raw="{{ raw_src }}" data-wet="{{ wet_src }}" {% if n > 0 %}inert{% endif %} {{ block.shopify_attributes }}>
             <p class="ps__kicker">{{ 'oca.ps_kind' | t }}{% if block.settings.best_seller %} <b>{{ 'oca.ps_best' | t }}</b>{% endif %}</p>
             <h3 class="ps__title">{{ title }}</h3>
 
@@ -172,6 +172,7 @@
         this.seek = $('[data-ps-seek]'); this.time = $('[data-ps-time]'); this.bars = $('[data-ps-bars]');
         this.playBtn = $('[data-ps-play]'); this.sw = $('.ps__switch');
         this.mode = 'raw'; this.i = 0;
+        this.baseAccent = this.style.getPropertyValue('--ps-accent');
         const n = this.cards.length;
         $('[data-ps-prev]')?.addEventListener('click', () => this.go(this.i - 1));
         $('[data-ps-next]')?.addEventListener('click', () => this.go(this.i + 1));
@@ -205,6 +206,7 @@
       cur() { return this.mode === 'raw' ? this.raw : this.wet; }
       load() {
         const p = this.panels[this.i]; if (!p) return;
+        if (p.dataset.accent) this.style.setProperty('--ps-accent', p.dataset.accent); else this.style.setProperty('--ps-accent', this.baseAccent);
         this.raw.pause(); this.wet.pause();
         this.raw.src = p.dataset.raw; this.wet.src = p.dataset.wet;
         this.raw.preload = 'metadata'; this.wet.preload = 'metadata';
@@ -261,6 +263,7 @@
 </script>
 
 <style>
+  .ps, .ps__panel { --ps-tint: color-mix(in srgb, var(--ps-accent) 50%, #fff); }
   .ps { display: block; background: var(--ps-bg); color: var(--ps-muted); padding: 64px var(--page-margin, 24px) 72px; overflow: hidden; }
   .ps__inner { max-width: 1160px; margin-inline: auto; }
   .ps__head { margin: 0 0 20px; font-family: var(--font-heading--family, inherit); font-size: clamp(56px, 8vw, 104px); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; text-transform: uppercase; color: var(--ps-ink); }
@@ -269,7 +272,7 @@
   .ps__left { min-width: 0; }
 
   .ps__stage { position: relative; height: clamp(270px, 33vw, 400px); perspective: 1300px; clip-path: inset(-60px -24px); touch-action: pan-y; user-select: none; }
-  .ps__stage::before { content: ''; position: absolute; inset: 8% 16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(18 66 253 / 0.3), transparent); filter: blur(18px); }
+  .ps__stage::before { content: ''; position: absolute; inset: 8% 16%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--ps-accent) 30%, transparent), transparent); filter: blur(18px); }
   .ps__card { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; width: min(64%, 400px); aspect-ratio: 1120 / 957; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, filter 0.5s ease; }
   .ps__card[data-pos='0'] { z-index: 3; transform: translate(-54%, -50%) rotateY(7deg); }
   .ps__card[data-pos='1'] { z-index: 2; opacity: 0.5; filter: saturate(0.7); transform: translate(-3%, -50%) scale(0.7) rotateY(-32deg); -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 98%); mask-image: linear-gradient(90deg, #000 45%, transparent 98%); }
@@ -281,7 +284,7 @@
   .ps__disc { position: absolute; inset-block: 6%; inset-inline-end: 3%; aspect-ratio: 1; opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }
   .ps__card[data-pos='0'] .ps__disc { opacity: 1; transform: translateX(14%); }
   .is-playing .ps__card[data-pos='0'] .ps__disc { transform: translateX(42%); }
-  .ps__disc i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, var(--ps-bg) 0 7%, #fff 7.5% 9%, #0b1020 9.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 5px), conic-gradient(#1242fd, #8fb0ff, #0b1020, #1242fd, #dfe8ff, #1242fd, #0b1020, #8fb0ff, #1242fd); box-shadow: 0 14px 30px rgb(11 16 32 / 0.3); animation: ps-spin 3.2s linear infinite paused; }
+  .ps__disc i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, var(--ps-bg) 0 7%, #fff 7.5% 9%, #0b1020 9.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 5px), conic-gradient(var(--ps-accent), var(--ps-tint), #0b1020, var(--ps-accent), #fff, var(--ps-accent), #0b1020, var(--ps-tint), var(--ps-accent)); box-shadow: 0 14px 30px rgb(11 16 32 / 0.3); animation: ps-spin 3.2s linear infinite paused; }
   .is-playing .ps__card[data-pos='0'] .ps__disc i { animation-play-state: running; }
   @keyframes ps-spin { to { transform: rotate(360deg); } }
 
@@ -302,7 +305,7 @@
   .ps__wave:has(.ps__seek:focus-visible) .ps__bars { outline: 2px solid var(--ps-accent); outline-offset: 4px; border-radius: 6px; }
   .ps__time { flex: 0 0 78px; text-align: end; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .ps__controls { display: flex; gap: 10px; }
-  .ps__switch { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 18px; background: linear-gradient(180deg, #2f5bff, var(--ps-accent)); }
+  .ps__switch { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--ps-accent) 84%, #fff), var(--ps-accent)); }
   .ps__knob { position: absolute; inset-block: 5px; inset-inline-start: 5px; width: calc(50% - 5px); border-radius: 14px; background: #fff; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .ps__switch[data-mode='preset'] .ps__knob { transform: translateX(100%); }
   .ps__switch button { position: relative; min-height: 48px; padding: 0 8px; border: 0; border-radius: 14px; background: none; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: color 0.25s ease; }
@@ -312,7 +315,7 @@
   .ps__play svg { width: 26px; height: 26px; fill: currentColor; }
   .ps__i-pause, .is-playing .ps__i-play { display: none; }
   .is-playing .ps__i-pause { display: block; }
-  .ps__switch button:focus-visible, .ps__play:focus-visible, .ps__nav:focus-visible, .ps__cta:focus-visible, .ps__more:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+  .ps__switch button:focus-visible, .ps__play:focus-visible, .ps__nav:focus-visible, .ps__cta:focus-visible, .ps__more:focus-visible { outline: 3px solid var(--ps-tint); outline-offset: 2px; }
 
   .ps__panels { display: grid; min-width: 0; }
   .ps__panel { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateX(18px); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
@@ -336,7 +339,7 @@
   .ps__feats small { display: block; margin-block-start: 3px; font-size: 14px; line-height: 1.35; }
   .ps__buy { display: flex; gap: 10px; }
   .ps__cta, .ps__more { display: grid; place-items: center; min-height: 58px; padding: 0 22px; border-radius: 18px; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease; }
-  .ps__cta { flex: 1.5; background: linear-gradient(180deg, #2f5bff, var(--ps-accent)); color: #fff; box-shadow: 0 12px 26px rgb(18 66 253 / 0.3); }
+  .ps__cta { flex: 1.5; background: linear-gradient(180deg, color-mix(in srgb, var(--ps-accent) 84%, #fff), var(--ps-accent)); color: #fff; box-shadow: 0 12px 26px color-mix(in srgb, var(--ps-accent) 30%, transparent); }
   .ps__more { flex: 1; background: #0b1020; color: #fff; }
   .ps__cta:hover, .ps__more:hover { transform: translateY(-2px); color: #fff; }
 
@@ -377,6 +380,7 @@
         { "type": "image_picker", "id": "image", "label": "Cover", "info": "Leave empty to use the product image." },
         { "type": "text", "id": "title", "label": "Title", "default": "The Preset" },
         { "type": "text", "id": "title_accent", "label": "Words in blue", "info": "Must match part of the title." },
+        { "type": "color", "id": "accent", "label": "Color for this preset", "info": "Leave empty to use the section accent." },
         { "type": "checkbox", "id": "best_seller", "label": "Show #1 best seller", "default": false },
         { "type": "text", "id": "daws", "label": "DAWs", "info": "Names separated by commas. Empty shows all." },
         { "type": "textarea", "id": "blurb", "label": "Short description" },

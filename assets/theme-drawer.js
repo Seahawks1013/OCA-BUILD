@@ -43,7 +43,8 @@ export class ThemeDrawer extends Component {
   #previouslyFocused = null;
 
   /** @type {MediaQueryList} */
-  #modalQuery = window.matchMedia(`(max-width: ${MODAL_BREAKPOINT - 1}px)`);
+  // [overlay] drawers (the cart) always open over the page, on every screen size.
+  #modalQuery = window.matchMedia(this.hasAttribute("overlay") ? "all" : `(max-width: ${MODAL_BREAKPOINT - 1}px)`);
 
   /**
    * @returns {boolean} Whether the drawer is currently open.

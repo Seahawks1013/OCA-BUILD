@@ -35,7 +35,7 @@
     var dialogs = [];
     for (var i = 0; i < drawerIds.length; i++) {
       var drawer = document.getElementById(drawerIds[i]);
-      if (!drawer) continue;
+      if (!drawer || drawer.hasAttribute('overlay')) continue;
 
       drawer.setAttribute('open', '');
 
@@ -88,20 +88,20 @@
   // ── Squeeze coordination ──
   // Listens to all drawers. Only squeezes on wide viewports.
   document.addEventListener('theme-drawer:open', () => {
-    if (squeezeQuery.matches) {
+    if (squeezeQuery.matches && document.querySelector('theme-drawer[open]:not([overlay])')) {
       pageWrapper?.classList.add('page-wrapper--drawer-open');
     }
   });
 
   document.addEventListener('theme-drawer:close', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
+    const openDrawer = document.querySelector('theme-drawer[open]:not([overlay])');
     if (!openDrawer) {
       pageWrapper?.classList.remove('page-wrapper--drawer-open');
     }
   });
 
   squeezeQuery.addEventListener('change', () => {
-    const openDrawer = document.querySelector('theme-drawer[open]');
+    const openDrawer = document.querySelector('theme-drawer[open]:not([overlay])');
     pageWrapper?.classList.toggle('page-wrapper--drawer-open', Boolean(openDrawer) && squeezeQuery.matches);
   });
 
@@ -127,3 +127,21 @@
   document.addEventListener('theme-drawer:open', persistDrawerState);
   document.addEventListener('theme-drawer:close', persistDrawerState);
 </script>
+
+<style>
+  /* Cart slides over the page with a dimmed background; the page itself never resizes. */
+  theme-drawer[overlay] .theme-drawer__dialog { box-shadow: -24px 0 60px rgb(11 16 32 / 0.22); }
+  theme-drawer[overlay] .theme-drawer__dialog::backdrop { background: rgb(11 16 32 / 0.5); }
+  theme-drawer[overlay] .theme-drawer__dialog--opening { animation: oca-cart-in 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  theme-drawer[overlay] .theme-drawer__dialog--opening::backdrop { animation: oca-cart-dim 0.45s ease; }
+  theme-drawer[overlay] .theme-drawer__dialog--closing { animation: oca-cart-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
+  theme-drawer[overlay] .theme-drawer__dialog--closing::backdrop { animation: oca-cart-dim 0.3s ease reverse forwards; }
+  @keyframes oca-cart-in { from { transform: translateX(100%); } }
+  @keyframes oca-cart-out { to { transform: translateX(100%); } }
+  @keyframes oca-cart-dim { from { opacity: 0; } }
+  @media (min-width: 990px) { .page-wrapper { scrollbar-gutter: stable; } }
+  @media (prefers-reduced-motion: reduce) {
+    theme-drawer[overlay] .theme-drawer__dialog,
+    theme-drawer[overlay] .theme-drawer__dialog::backdrop { animation-duration: 0.01ms; }
+  }
+</style>

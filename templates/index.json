@@ -511,7 +511,7 @@
       "name": "Artist Video Carousel",
       "settings": {
         "eyebrow": "THE RECEIPTS",
-        "heading": "Don't Just Take Our Word. Take Theirs.",
+        "heading": "Real artists. Real results.",
         "description": "<p>We're not just another preset store. Artists at every level are running these on real records right now. Tap to learn more.<br/><br/></p>",
         "cards_per_view": 3,
         "cards_per_view_mobile": "1.15",
@@ -526,8 +526,9 @@
         "card_bg_default": "#1242fd",
         "heading_color": "#111111",
         "body_color": "#6b6b68",
-        "heading_size": 60,
-        "heading_size_mobile": 38
+        "heading_size": 52,
+        "heading_size_mobile": 38,
+        "heading_pt": "Artistas reais. Resultados reais."
       }
     },
     "faq_buying_aUpQHi": {
@@ -625,16 +626,17 @@
           "type": "preset",
           "settings": {
             "product": "the-entry-log-preset",
-            "title": "The Entry Log",
+            "title": "The Entry Log Preset",
             "title_accent": "Entry Log",
             "best_seller": false,
             "daws": "FL Studio",
             "blurb": "Warm lo-fi character with a mainstream finish.",
-            "features": "Two editions | Pro and Stock + Free\nNo plugins to buy | With the Stock + Free edition\nHeard on a real song | No Good at Goodbyes, Caleb Osorio\nYours forever | One-time payment",
+            "features": "Two editions | Pro and Stock + Free\nNo plugins to buy | With the Stock + Free edition\nHeard on real songs | No Good at Goodbyes, Entry 4 and more by Caleb Osorio\nYours forever | One-time payment",
             "blurb_pt": "Textura lo-fi quente com acabamento mainstream.",
-            "features_pt": "Duas edições | Pro e Stock + Free\nSem comprar plugins | Na edição Stock + Free\nUsado em música real | No Good at Goodbyes, Caleb Osorio\nSeu pra sempre | Pagamento único",
+            "features_pt": "Duas edições | Pro e Stock + Free\nSem comprar plugins | Na edição Stock + Free\nUsado em músicas reais | No Good at Goodbyes, Entry 4 e mais, de Caleb Osorio\nSeu pra sempre | Pagamento único",
             "raw_audio": "jaydes-lofi-raw.mp3",
-            "preset_audio": "jaydes-lofi-preset.mp3"
+            "preset_audio": "jaydes-lofi-preset.mp3",
+            "accent": "#d81e4f"
           }
         },
         "fl": {
@@ -739,7 +741,7 @@
     "product_grid_YcwGd4",
     "product_list_fa6P9H",
     "artist_video_carousel_1_iEzYKG",
-    "faq_buying_aUpQHi",
-    "preset_closer"
+    "preset_closer",
+    "faq_buying_aUpQHi"
   ]
 }
