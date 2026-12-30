@@ -159,6 +159,7 @@
                     class="variant-option__button-label__text"
                     data-key="variant-option-text"
                   >
+                    {%- render 'oca-daw-logo', daw: product_option_value.name, size: 22 -%}
                     {{- product_option_value | escape -}}
                   </span>
                 {% endif %}

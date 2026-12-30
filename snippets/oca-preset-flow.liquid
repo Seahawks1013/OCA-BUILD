@@ -178,6 +178,8 @@
     background: #fff; color: var(--opf-ink); font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   }
+  .opf__tile--img { background: none; box-shadow: none; inline-size: 48px; block-size: 48px; margin: -2px; }
+  .opf__tile--img img { inline-size: 100%; block-size: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.25)); }
   .opf__thumb { flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: 10px; object-fit: cover; background: #e8eaf1; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
   .opf__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
   .opf__name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; text-transform: lowercase; }
@@ -258,20 +260,19 @@
       going: 'taking you to checkout…', err: 'Could not add to your cart. Please try again.'
     };
     const DAWS = {
-      'fl studio': { name: 'fl studio', mono: 'FL', color: '#ff8a00' },
-      'ableton': { name: 'ableton', mono: 'Ab', color: '#111' },
-      'ableton live': { name: 'ableton', mono: 'Ab', color: '#111' },
-      'logic': { name: 'logic pro', mono: 'Lx', color: '#5b6b7f' },
-      'logic pro': { name: 'logic pro', mono: 'Lx', color: '#5b6b7f' },
+      'fl studio': { name: 'fl studio', mono: 'FL', color: '#ff8a00', logo: {% capture u %}{% render 'oca-daw-logo', daw: 'fl studio', mode: 'url' %}{% endcapture %}{{ u | strip | json }} },
+      'ableton': { name: 'ableton', mono: 'Ab', color: '#111', logo: {% capture u %}{% render 'oca-daw-logo', daw: 'ableton', mode: 'url' %}{% endcapture %}{{ u | strip | json }} },
+      'logic': { name: 'logic pro', mono: 'Lx', color: '#5b6b7f', logo: {% capture u %}{% render 'oca-daw-logo', daw: 'logic', mode: 'url' %}{% endcapture %}{{ u | strip | json }} },
       'studio one': { name: 'studio one', mono: 'S1', color: '#1b4b8f' },
-      'bandlab': { name: 'bandlab', mono: 'BL', color: '#e5232e' },
-      'pro tools': { name: 'pro tools', mono: 'PT', color: '#6c3fc4' }
+      'bandlab': { name: 'bandlab', mono: 'BL', color: '#e5232e', logo: {% capture u %}{% render 'oca-daw-logo', daw: 'bandlab', mode: 'url' %}{% endcapture %}{{ u | strip | json }} },
+      'pro tools': { name: 'pro tools', mono: 'PT', color: '#6c3fc4', logo: {% capture u %}{% render 'oca-daw-logo', daw: 'pro tools', mode: 'url' %}{% endcapture %}{{ u | strip | json }} }
     };
+    DAWS['ableton live'] = DAWS['ableton']; DAWS['logic pro'] = DAWS['logic'];
     const dawInfo = (t) => DAWS[String(t).toLowerCase()] || { name: String(t).toLowerCase(), mono: String(t).slice(0, 2), color: '#1141fb' };
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ---- tiny synth for UI sounds (no files) ---- */
-    let muted = false; try { muted = localStorage.getItem('opf-muted') === '1'; } catch (e) {}
+    let muted = window.OCASFX ? window.OCASFX.muted : false;
     let ctx;
     const audio = () => { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
     const tone = (f, t0, dur, type = 'sine', vol = 0.06, f2) => {
@@ -334,7 +335,7 @@
         const info = dawInfo(v.daw);
         const li = el('li'); const b = el('button', 'opf__row opf__row--daw');
         b.type = 'button'; b.style.setProperty('--i', i);
-        b.innerHTML = '<span class="opf__tile" style="color:' + info.color + '">' + esc(info.mono) + '</span><span class="opf__text"><span class="opf__name">' + esc(info.name) + '</span></span>' + chev;
+        b.innerHTML = (info.logo ? '<span class="opf__tile opf__tile--img"><img src="' + esc(info.logo) + '" alt="" width="48" height="48"></span>' : '<span class="opf__tile" style="color:' + info.color + '">' + esc(info.mono) + '</span>') + '<span class="opf__text"><span class="opf__name">' + esc(info.name) + '</span></span>' + chev;
         b.addEventListener('click', () => { SFX.tap(); state.daw = v.daw; renderItems(); go(2, 'next'); });
         li.append(b); dawList.append(li);
       });
@@ -428,7 +429,8 @@
     backBtn.addEventListener('click', () => go(1, 'back'));
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
-    muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.setAttribute('aria-pressed', String(muted)); try { localStorage.setItem('opf-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) SFX.tap(); });
+    muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.setAttribute('aria-pressed', String(muted)); if (window.OCASFX) window.OCASFX.setMuted(muted); if (!muted) SFX.tap(); });
+    document.addEventListener('oca:mute', (e) => { muted = !!e.detail; muteBtn.setAttribute('aria-pressed', String(muted)); });
 
     checkoutBtn.addEventListener('click', async () => {
       if (checkoutBtn.getAttribute('aria-busy') === 'true') return;

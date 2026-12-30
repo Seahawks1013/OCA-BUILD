@@ -1,0 +1,23 @@
+{%- comment -%}
+  DAW app icon from Shopify Files. Params: daw (name), size (px, default 24), mode ('url' outputs only the URL).
+{%- endcomment -%}
+{%- liquid
+  assign k = daw | downcase | strip
+  assign f = ''
+  case k
+    when 'fl studio', 'fl', 'fl studio 21', 'fl studio 2024'
+      assign f = 'daw-fl-studio.png'
+    when 'ableton', 'ableton live'
+      assign f = 'daw-ableton.png'
+    when 'logic', 'logic pro', 'logic pro x'
+      assign f = 'daw-logic-pro.png'
+    when 'bandlab'
+      assign f = 'daw-bandlab.png'
+    when 'pro tools', 'protools'
+      assign f = 'daw-pro-tools.png'
+  endcase
+  assign sz = size | default: 24
+-%}
+{%- if f != blank -%}
+  {%- if mode == 'url' -%}{{ f | file_url }}{%- else -%}<img class="oca-daw-ic" src="{{ f | file_url }}" alt="" width="{{ sz }}" height="{{ sz }}" loading="lazy" decoding="async">{%- endif -%}
+{%- endif -%}

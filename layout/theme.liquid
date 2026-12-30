@@ -48,6 +48,7 @@
     {% endif %}
 
     {% render 'oca-menu-font' %}
+    {% render 'oca-daw-styles' %}
     {{ content_for_header }}
   </head>
 
@@ -360,6 +361,7 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+      {% render 'oca-sfx' %}
       {% render 'oca-preset-flow' %}
     {% render 'oca-media-guard' %}
   </body>

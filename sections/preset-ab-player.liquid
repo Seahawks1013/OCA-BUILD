@@ -1196,7 +1196,9 @@
   }
 
   .pab__daw:hover { transform: translateY(-2px); }
-  .pab__daw-img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+  .pab__daw-img { inline-size: 100%; block-size: 100%; object-fit: contain; display: block; }
+  .pab__daw:not(.pab__daw--text) { inline-size: 44px; block-size: 44px; background: none; border-radius: 0; overflow: visible; }
+  .pab__daw:not(.pab__daw--text) .pab__daw-img { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.3)); }
 
   .pab__daw--text {
     inline-size: auto;

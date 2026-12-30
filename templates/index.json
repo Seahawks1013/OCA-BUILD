@@ -144,25 +144,29 @@
         "daw_KaAM4B": {
           "type": "daw",
           "settings": {
-            "name": "FL Studio"
+            "name": "FL Studio",
+            "logo": "shopify://shop_images/daw-fl-studio.png"
           }
         },
         "daw_qFWjzC": {
           "type": "daw",
           "settings": {
-            "name": "Ableton Live"
+            "name": "Ableton Live",
+            "logo": "shopify://shop_images/daw-ableton.png"
           }
         },
         "daw_rq63tK": {
           "type": "daw",
           "settings": {
-            "name": "Logic Pro"
+            "name": "Logic Pro",
+            "logo": "shopify://shop_images/daw-logic-pro.png"
           }
         },
         "daw_ANVDRd": {
           "type": "daw",
           "settings": {
-            "name": "Pro Tools"
+            "name": "Pro Tools",
+            "logo": "shopify://shop_images/daw-pro-tools.png"
           }
         },
         "preset_jaydes": {
@@ -177,6 +181,13 @@
             "raw_audio": "jaydes-lofi-raw.mp3",
             "preset_audio": "jaydes-lofi-preset.mp3"
           }
+        },
+        "daw_bandlab": {
+          "type": "daw",
+          "settings": {
+            "name": "BandLab",
+            "logo": "shopify://shop_images/daw-bandlab.png"
+          }
         }
       },
       "block_order": [
@@ -185,6 +196,7 @@
         "daw_KaAM4B",
         "daw_qFWjzC",
         "daw_rq63tK",
+        "daw_bandlab",
         "daw_ANVDRd"
       ],
       "name": "Preset A/B Player",

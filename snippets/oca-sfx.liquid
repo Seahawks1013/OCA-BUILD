@@ -1,0 +1,214 @@
+{%- comment -%}
+  Site-wide UI sounds, synthesized with the Web Audio API (no audio files).
+  Shares one mute setting (localStorage 'oca-muted') with the Get the preset popup.
+  Exposes window.OCASFX = { play(name), muted, setMuted(bool) }.
+  Skip sounds on any element with [data-sfx="off"] (or inside one); force one with data-sfx="<name>".
+{%- endcomment -%}
+{%- liquid
+  assign sfx_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign sfx_pt = true
+  endif
+-%}
+<button type="button" class="oca-sfx-toggle" data-sfx="off" aria-pressed="false" hidden
+  aria-label="{% if sfx_pt %}Sons do site{% else %}Site sounds{% endif %}"
+  data-label-on="{% if sfx_pt %}Som ligado{% else %}Sound on{% endif %}"
+  data-label-off="{% if sfx_pt %}Som desligado{% else %}Sound off{% endif %}">
+  <svg class="oca-sfx-toggle__on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <svg class="oca-sfx-toggle__off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+  <span class="oca-sfx-toggle__tip" aria-hidden="true"></span>
+</button>
+
+<style>
+  .oca-sfx-toggle {
+    position: fixed; inset-inline-start: 16px; inset-block-end: 16px; z-index: 60;
+    display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.25); border-radius: 999px; cursor: pointer;
+    background: rgb(11 16 32 / 0.72); color: #fff;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgb(11 16 32 / 0.25);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease, opacity 0.3s ease;
+  }
+  .oca-sfx-toggle[hidden] { display: none; }
+  .oca-sfx-toggle:hover { transform: translateY(-2px); background: #1141fb; }
+  .oca-sfx-toggle:active { transform: scale(0.94); }
+  .oca-sfx-toggle:focus-visible { outline: 2px solid #1141fb; outline-offset: 3px; }
+  .oca-sfx-toggle__off { display: none; }
+  .oca-sfx-toggle[aria-pressed="true"] .oca-sfx-toggle__on { display: none; }
+  .oca-sfx-toggle[aria-pressed="true"] .oca-sfx-toggle__off { display: block; }
+  .oca-sfx-toggle__tip {
+    position: absolute; inset-inline-start: calc(100% + 8px); white-space: nowrap;
+    padding: 5px 10px; border-radius: 999px; background: #0b1020; color: #fff;
+    font: 600 12px/1.2 var(--font-body--family, system-ui); opacity: 0; transform: translateX(-4px);
+    pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .oca-sfx-toggle:hover .oca-sfx-toggle__tip, .oca-sfx-toggle.is-flash .oca-sfx-toggle__tip { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .oca-sfx-toggle, .oca-sfx-toggle__tip { transition: none; } }
+</style>
+
+<script>
+  (() => {
+    if (window.OCASFX) return;
+    const KEY = 'oca-muted';
+    let muted = false;
+    try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
+
+    let ctx, master;
+    const audio = () => {
+      if (!ctx) {
+        const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+        ctx = new A(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+    const tone = (f, t0, dur, type = 'sine', vol = 0.05, f2) => {
+      const a = audio(); if (!a || muted) return;
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+    };
+    const noise = (len, from, to, vol = 0.045, q = 1.2) => {
+      const a = audio(); if (!a || muted) return;
+      const b = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate), ch = b.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+      s.buffer = b; f.type = 'bandpass'; f.Q.value = q;
+      f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      s.connect(f).connect(g).connect(master); s.start(t);
+    };
+
+    const SOUNDS = {
+      hover: () => tone(1800, 0, 0.03, 'sine', 0.012),
+      tap: () => tone(1250, 0, 0.05, 'triangle', 0.035),
+      link: () => { tone(980, 0, 0.05, 'triangle', 0.03); tone(1470, 0.035, 0.06, 'sine', 0.018); },
+      open: () => { tone(520, 0, 0.12, 'sine', 0.045, 780); tone(1040, 0.05, 0.14, 'sine', 0.022); },
+      close: () => tone(700, 0, 0.1, 'sine', 0.032, 420),
+      expand: () => noise(0.18, 600, 2400, 0.035),
+      collapse: () => noise(0.16, 2200, 600, 0.03),
+      next: () => noise(0.2, 500, 2600, 0.04),
+      back: () => noise(0.2, 2200, 450, 0.04),
+      on: () => { tone(740, 0, 0.06, 'sine', 0.04); tone(1110, 0.04, 0.08, 'sine', 0.035); },
+      off: () => { tone(990, 0, 0.06, 'sine', 0.035); tone(660, 0.04, 0.08, 'sine', 0.03); },
+      add: () => { tone(660, 0, 0.09, 'sine', 0.05); tone(990, 0.06, 0.12, 'sine', 0.045); tone(1320, 0.12, 0.16, 'sine', 0.03); },
+      remove: () => { tone(880, 0, 0.08, 'sine', 0.04); tone(560, 0.05, 0.1, 'sine', 0.035); },
+      success: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22, 'sine', 0.04)); },
+      error: () => { tone(330, 0, 0.12, 'square', 0.02); tone(247, 0.1, 0.16, 'square', 0.02); },
+      type: () => tone(2200 + Math.random() * 400, 0, 0.018, 'triangle', 0.008)
+    };
+
+    const toggle = document.querySelector('.oca-sfx-toggle');
+    const tip = toggle && toggle.querySelector('.oca-sfx-toggle__tip');
+    const sync = () => {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', String(muted));
+      tip.textContent = muted ? toggle.dataset.labelOff : toggle.dataset.labelOn;
+    };
+    const setMuted = (m) => {
+      muted = !!m;
+      try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
+      sync();
+      document.dispatchEvent(new CustomEvent('oca:mute', { detail: muted }));
+    };
+    let lastName = '', lastAt = 0;
+    const play = (name) => {
+      const fn = SOUNDS[name]; if (!fn) return;
+      const now = performance.now();
+      if (name === lastName && now - lastAt < 160) return; // no doubled sounds (click + dialog open)
+      if ((name === 'open' || name === 'close') && (lastName === 'open' || lastName === 'close') && now - lastAt < 160) return;
+      lastName = name; lastAt = now; fn();
+    };
+    window.OCASFX = { play, setMuted, get muted() { return muted; } };
+
+    if (toggle) {
+      toggle.hidden = false; sync();
+      toggle.addEventListener('click', () => {
+        setMuted(!muted); if (!muted) play('on');
+        toggle.classList.add('is-flash'); clearTimeout(toggle._t); toggle._t = setTimeout(() => toggle.classList.remove('is-flash'), 1200);
+      });
+    }
+
+    /* ---- what makes which sound ---- */
+    const OFF = '[data-sfx="off"], .opf, dialog#oca-flow';
+    const skip = (el) => !el || el.closest(OFF);
+    const CLICKABLE = 'a[href], button, summary, [role="button"], [role="tab"], label, input[type="checkbox"], input[type="radio"], select';
+    const kind = (el) => {
+      const forced = el.closest('[data-sfx]'); if (forced && forced.dataset.sfx !== 'off') return forced.dataset.sfx;
+      const cls = String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('name') || '');
+      const t = cls.toLowerCase();
+      if (el.matches('summary')) return null; // handled by toggle event
+      if (/close|dismiss|fechar/.test(t)) return 'close';
+      if (/next|right|próximo|proximo/.test(t)) return 'next';
+      if (/prev|previous|left|anterior/.test(t)) return 'back';
+      if (/remove|delete|minus|decrease|diminuir|remover/.test(t)) return 'remove';
+      if (/plus|increase|aumentar/.test(t)) return 'tap';
+      if (el.matches('input[type="checkbox"], input[type="radio"]')) return el.checked ? 'off' : 'on';
+      if (el.matches('[aria-expanded="false"], [aria-haspopup]')) return 'open';
+      if (el.matches('a[href]')) return 'link';
+      return 'tap';
+    };
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const el = e.target.closest(CLICKABLE);
+      if (skip(el)) return;
+      // add-to-cart buttons get their sound on submit
+      if (el.matches('button[type="submit"], input[type="submit"]') && el.form && /\/cart\/add/.test(el.form.action || '')) return;
+      const k = kind(el); if (k) play(k);
+    }, { capture: true, passive: true });
+
+    // Keyboard activation (Enter / Space) on focused controls
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = document.activeElement && document.activeElement.closest(CLICKABLE);
+      if (skip(el) || el.matches('input[type="text"], input[type="email"], textarea')) return;
+      const k = kind(el); if (k) play(k);
+    }, { capture: true });
+
+    // Accordions / FAQs / menus built on <details>
+    document.addEventListener('toggle', (e) => {
+      const d = e.target; if (!(d instanceof HTMLDetailsElement) || skip(d)) return;
+      play(d.open ? 'expand' : 'collapse');
+    }, { capture: true });
+
+    // Add to cart, newsletter and other forms
+    document.addEventListener('submit', (e) => {
+      const f = e.target; if (skip(f)) return;
+      const action = f.getAttribute('action') || '';
+      if (/\/cart\/add/.test(action)) play('add');
+      else if (/contact|customer/.test(action) || f.querySelector('input[type="email"]')) play('success');
+    }, { capture: true });
+
+    // Soft tick when hovering main buttons and cards (mouse only, throttled)
+    let lastHover = 0, lastEl = null;
+    const HOVER = '.button, .pab__cta, .mm__buy button, .avc__card, .product-card, .card, [data-oca-flow], .opf-open';
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = e.target.closest(HOVER); if (!el || el === lastEl || skip(el)) return;
+      lastEl = el; const now = performance.now(); if (now - lastHover < 90) return; lastHover = now;
+      if (ctx) play('hover'); // only after the first click has unlocked audio
+    }, { passive: true });
+    document.addEventListener('pointerout', (e) => { if (lastEl && !lastEl.contains(e.relatedTarget)) lastEl = null; }, { passive: true });
+
+    // Very quiet keystroke ticks in text fields
+    document.addEventListener('input', (e) => {
+      const el = e.target; if (skip(el) || !el.matches('input[type="text"], input[type="email"], input[type="search"], textarea')) return;
+      play('type');
+    }, { passive: true });
+
+    // Dialogs and drawers (cart drawer, search, menu) opening and closing
+    const seen = new WeakMap();
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const el = m.target; if (skip(el)) continue;
+        if (el.tagName === 'DIALOG') {
+          const open = el.hasAttribute('open'); if (seen.get(el) === open) continue; seen.set(el, open);
+          play(open ? 'open' : 'close');
+        }
+      }
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+
+  })();
+</script>
