@@ -395,16 +395,38 @@
               {%- endif -%}
 
               <div class="mm__actions">
+                {%- assign svc = block.settings.product -%}
                 {%- if block.settings.primary_label != blank -%}
-                  <a class="mm__btn mm__btn--primary" href="{{ block.settings.primary_link | default: '#' }}">
-                    <span>{{ block.settings.primary_label }}</span>
-                    <span class="mm__btn-arrow" aria-hidden="true">
-                      <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                  </a>
+                  {%- if svc != blank -%}
+                    {%- comment -%} Buy now adds the service to the cart (not straight to checkout), so a second song can be added and the bundle discount applies. {%- endcomment -%}
+                    <form class="mm__buy" action="{{ routes.cart_add_url }}" method="post">
+                      <input type="hidden" name="id" value="{{ svc.selected_or_first_available_variant.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
+                      <button type="submit" class="mm__btn mm__btn--primary">
+                        <span>{{ block.settings.primary_label }}</span>
+                        <span class="mm__btn-arrow" aria-hidden="true">
+                          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                      </button>
+                    </form>
+                  {%- else -%}
+                    <a class="mm__btn mm__btn--primary" href="{{ block.settings.primary_link | default: '#' }}">
+                      <span>{{ block.settings.primary_label }}</span>
+                      <span class="mm__btn-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                    </a>
+                  {%- endif -%}
                 {%- endif -%}
                 {%- if block.settings.secondary_label != blank -%}
-                  <a class="mm__btn mm__btn--ghost" href="{{ block.settings.secondary_link | default: '#' }}">
+                  {%- liquid
+                    assign learn = block.settings.secondary_link
+                    if learn == blank and svc != blank
+                      assign learn = svc.url
+                    endif
+                  -%}
+                  <a class="mm__btn mm__btn--ghost" href="{{ learn | default: '#' }}">
                     {{ block.settings.secondary_label }}
                   </a>
                 {%- endif -%}
@@ -1245,6 +1267,8 @@
 
   .mm__tick svg { inline-size: 12px; block-size: 12px; }
 
+  .mm__buy { display: contents; }
+  button.mm__btn { border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; }
   .mm__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1901,6 +1925,12 @@
           "id": "badge",
           "label": "Badge",
           "info": "Optional, e.g. Most popular."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Service product",
+          "info": "Buy now adds this product to the cart, and Learn more opens its page. Leave blank to use the links below."
         },
         {
           "type": "text",

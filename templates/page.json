@@ -187,9 +187,8 @@
             "featured": false,
             "badge": "",
             "primary_label": "Buy now",
-            "primary_link": "",
             "secondary_label": "Learn more",
-            "secondary_link": ""
+            "product": "mix-and-master"
           }
         },
         "plan_MxBh97": {
@@ -204,9 +203,8 @@
             "featured": true,
             "badge": "Most complete",
             "primary_label": "Buy now",
-            "primary_link": "",
             "secondary_label": "Learn more",
-            "secondary_link": ""
+            "product": "mix-and-master-pro"
           }
         },
         "plan_tDXBy3": {
@@ -221,9 +219,8 @@
             "featured": false,
             "badge": "",
             "primary_label": "Buy now",
-            "primary_link": "",
             "secondary_label": "Learn more",
-            "secondary_link": ""
+            "product": "master-only"
           }
         },
         "step_G8GDfk": {
@@ -239,7 +236,7 @@
           "settings": {
             "number": "02",
             "title": "Intake",
-            "text": "Complete the brief. You'll be directed to a detailed form covering your song, references, goals, and Drive upload."
+            "text": "Your order confirmation email has a button to the intake form, with your order number already filled in. Tell us about the song and paste a link to your files (WeTransfer, Google Drive or Swiss Transfer)."
           }
         },
         "step_37aegc": {
@@ -247,7 +244,7 @@
           "settings": {
             "number": "03",
             "title": "Production",
-            "text": "Project review. I review the files, confirm creative direction, and begin the mix or master."
+            "text": "I review the files, confirm the creative direction on WhatsApp, and begin the mix or master. Turnaround starts once your files are in."
           }
         },
         "step_baGwUp": {
@@ -255,7 +252,7 @@
           "settings": {
             "number": "04",
             "title": "Delivery",
-            "text": "Preview to final. You receive a preview by email. Once approved, final files are delivered."
+            "text": "You get a preview on WhatsApp. Once you approve it, the final files are delivered."
           }
         }
       },
@@ -303,7 +300,7 @@
         "spotify_theme": "0",
         "spotify_height": 400,
         "plans_headline": "Choose your service.",
-        "plans_body": "<p>Two ways to work together. Both are engineered personally, start to finish.</p>",
+        "plans_body": "<p>Two ways to work together. Both are engineered personally, start to finish.</p><p><strong>Bundle and save:</strong> 2 songs get 10% off and 3 or more get 15% off, applied automatically at checkout. Songs must be submitted together.</p>",
         "process_headline": "What happens next.",
         "process_body": "<p>A straightforward, transparent workflow from purchase to final delivery.</p>",
         "closing_headline": "Every project is handled personally.",
