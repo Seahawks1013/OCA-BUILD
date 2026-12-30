@@ -1,7 +1,7 @@
 {%- comment -%}
   Choose your preset: cover carousel + raw/preset player on the left, details and buy button on the right.
   One "Preset" block per product, one "DAW" block per logo. Fixed wording lives in locales (oca.ps_*).
-  The star line only appears once a block has a rating, a count AND a link to where the reviews can be read.
+  The star line shows with a rating and a count. A link makes it clickable.
 {%- endcomment -%}
 {%- liquid
   assign is_pt = false
@@ -120,12 +120,24 @@
               <span>{% if daw_n == 1 %}{{ 'oca.ps_made_for' | t: daw: daw_last }}{% elsif daw_n > 1 %}{{ 'oca.ps_works_in' | t: number: daw_n }}{% endif %}</span>
             </div>
 
-            {%- if block.settings.rating != blank and block.settings.reviews_count != blank and block.settings.reviews_url != blank -%}
-              {%- assign pct = block.settings.rating | times: 20.0 -%}
-              <a class="ps__stars" href="{{ block.settings.reviews_url }}">
+            {%- if block.settings.rating != blank and block.settings.reviews_count != blank -%}
+              {%- liquid
+                assign pct = block.settings.rating | times: 20.0
+                assign r_num = block.settings.rating
+                assign r_count = block.settings.reviews_count
+                if is_pt
+                  assign r_num = r_num | replace: '.', ','
+                  assign r_count = r_count | replace: ',', '.'
+                endif
+                assign r_tag = 'div'
+                if block.settings.reviews_url != blank
+                  assign r_tag = 'a'
+                endif
+              -%}
+              <{{ r_tag }} class="ps__stars" {% if r_tag == 'a' %}href="{{ block.settings.reviews_url }}"{% endif %}>
                 <span class="ps__star-row" style="--pct: {{ pct }}%" aria-hidden="true"></span>
-                <span>{{ 'oca.ps_reviews' | t: rating: block.settings.rating, number: block.settings.reviews_count }}</span>
-              </a>
+                <span class="ps__star-text">{{ 'oca.ps_reviews' | t: rating: r_num, number: r_count }}</span>
+              </{{ r_tag }}>
             {%- endif -%}
 
             {%- if v != blank -%}
@@ -326,8 +338,8 @@
   .ps__title em { font-style: normal; color: var(--ps-accent); }
   .ps__daws { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 14px; font-size: 15px; font-weight: 600; }
   .ps__daw { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
-  .ps__stars { display: inline-flex; align-items: center; gap: 12px; margin-block-end: 14px; color: var(--ps-ink); font-size: 16px; font-weight: 800; text-decoration: none; }
-  .ps__stars > span:last-child { border-block-end: 2px solid var(--ps-accent); }
+  .ps__stars { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-block-end: 14px; color: var(--ps-ink); font-size: 16px; font-weight: 800; text-decoration: none; }
+  a.ps__stars .ps__star-text { border-block-end: 2px solid var(--ps-accent); }
   .ps__star-row { width: 110px; height: 20px; background: linear-gradient(90deg, var(--ps-accent) var(--pct), #c9c9c4 var(--pct)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 1l2.8 6 6.6.8-4.9 4.5 1.3 6.5L11 15.6l-5.8 3.2 1.3-6.5L1.6 7.8 8.2 7z'/%3E%3C/svg%3E") 0 0 / 22px 20px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 1l2.8 6 6.6.8-4.9 4.5 1.3 6.5L11 15.6l-5.8 3.2 1.3-6.5L1.6 7.8 8.2 7z'/%3E%3C/svg%3E") 0 0 / 22px 20px repeat-x; }
   .ps__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
   .ps__price strong { font-size: clamp(38px, 4vw, 50px); font-weight: 900; letter-spacing: -0.045em; line-height: 1; color: var(--ps-ink); }
@@ -393,7 +405,7 @@
         { "type": "header", "content": "Reviews" },
         { "type": "text", "id": "rating", "label": "Star rating", "info": "For example 4.9" },
         { "type": "text", "id": "reviews_count", "label": "Number of reviews" },
-        { "type": "url", "id": "reviews_url", "label": "Link to the reviews", "info": "The stars only show once this is filled in, so shoppers can read them." }
+        { "type": "url", "id": "reviews_url", "label": "Link to the reviews", "info": "Optional. Makes the stars clickable." }
       ]
     },
     {
