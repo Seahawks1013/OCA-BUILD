@@ -510,7 +510,7 @@
         "cards_per_view": 3,
         "cards_per_view_mobile": "1.15",
         "card_gap": 24,
-        "card_ratio": "3 / 4",
+        "card_ratio": "9 / 16",
         "card_radius": 20,
         "max_width": 1400,
         "padding_top": 8,

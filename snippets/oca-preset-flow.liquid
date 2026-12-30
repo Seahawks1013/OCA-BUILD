@@ -47,47 +47,47 @@
 }
 </script>
 
-<dialog class="ocf" id="oca-flow" aria-labelledby="ocf-title-1">
-  <div class="ocf__panel">
-    <div class="ocf__top">
-      <div class="ocf__dots" aria-hidden="true"><span class="ocf__dot is-on"></span><span class="ocf__dot"></span></div>
-      <div class="ocf__tools">
-        <button type="button" class="ocf__icon ocf__back" data-ocf-back aria-label="{% if is_pt %}Voltar{% else %}Back{% endif %}" hidden>
+<dialog class="opf" id="oca-flow" aria-labelledby="opf-title-1">
+  <div class="opf__panel">
+    <div class="opf__top">
+      <div class="opf__dots" aria-hidden="true"><span class="opf__dot is-on"></span><span class="opf__dot"></span></div>
+      <div class="opf__tools">
+        <button type="button" class="opf__icon opf__back" data-opf-back aria-label="{% if is_pt %}Voltar{% else %}Back{% endif %}" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button type="button" class="ocf__icon ocf__mute" data-ocf-mute aria-pressed="false" aria-label="{% if is_pt %}Som{% else %}Sound{% endif %}">
-          <svg class="ocf__snd-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <svg class="ocf__snd-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <button type="button" class="opf__icon opf__mute" data-opf-mute aria-pressed="false" aria-label="{% if is_pt %}Som{% else %}Sound{% endif %}">
+          <svg class="opf__snd-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="opf__snd-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
-        <button type="button" class="ocf__close" data-ocf-close aria-label="{% if is_pt %}Fechar{% else %}Close{% endif %}">
+        <button type="button" class="opf__close" data-opf-close aria-label="{% if is_pt %}Fechar{% else %}Close{% endif %}">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
 
-    <div class="ocf__viewport">
-      <div class="ocf__track" data-ocf-track>
-        <section class="ocf__step" data-step="1">
-          <h2 class="ocf__title" id="ocf-title-1">{% if is_pt %}escolha sua daw{% else %}pick your daw{% endif %}</h2>
-          <p class="ocf__sub">{% if is_pt %}seu preset instala direto nela{% else %}your preset installs straight into it{% endif %}</p>
-          <ul class="ocf__list" role="list" data-ocf-daws></ul>
+    <div class="opf__viewport">
+      <div class="opf__track" data-opf-track>
+        <section class="opf__step" data-step="1">
+          <h2 class="opf__title" id="opf-title-1">{% if is_pt %}escolha sua daw{% else %}pick your daw{% endif %}</h2>
+          <p class="opf__sub">{% if is_pt %}seu preset instala direto nela{% else %}your preset installs straight into it{% endif %}</p>
+          <ul class="opf__list" role="list" data-opf-daws></ul>
         </section>
 
-        <section class="ocf__step" data-step="2" aria-labelledby="ocf-title-2">
-          <h2 class="ocf__title" id="ocf-title-2">{% if is_pt %}compre junto{% else %}bought together{% endif %}</h2>
-          <p class="ocf__sub" data-ocf-sub2></p>
-          <ul class="ocf__list" role="list" data-ocf-items></ul>
-          <div class="ocf__foot">
-            <div class="ocf__total-row">
-              <s class="ocf__was" data-ocf-was hidden></s>
-              <span class="ocf__total" data-ocf-total></span>
+        <section class="opf__step" data-step="2" aria-labelledby="opf-title-2">
+          <h2 class="opf__title" id="opf-title-2">{% if is_pt %}compre junto{% else %}bought together{% endif %}</h2>
+          <p class="opf__sub" data-opf-sub2></p>
+          <ul class="opf__list" role="list" data-opf-items></ul>
+          <div class="opf__foot">
+            <div class="opf__total-row">
+              <s class="opf__was" data-opf-was hidden></s>
+              <span class="opf__total" data-opf-total></span>
             </div>
-            <p class="ocf__hint" data-ocf-hint></p>
-            <button type="button" class="ocf__checkout" data-ocf-checkout>
-              <span data-ocf-checkout-label>{% if is_pt %}finalizar compra{% else %}checkout{% endif %}</span>
+            <p class="opf__hint" data-opf-hint></p>
+            <button type="button" class="opf__checkout" data-opf-checkout>
+              <span data-opf-checkout-label>{% if is_pt %}finalizar compra{% else %}checkout{% endif %}</span>
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <p class="ocf__error" data-ocf-error role="alert" hidden></p>
+            <p class="opf__error" data-opf-error role="alert" hidden></p>
           </div>
         </section>
       </div>
@@ -96,135 +96,135 @@
 </dialog>
 
 <style>
-  .ocf {
-    --ocf-blue: #1141fb;
-    --ocf-blue-2: #3d66ff;
-    --ocf-ink: #0b1020;
-    --ocf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    border: 0; padding: 0; margin: auto; background: transparent; color: var(--ocf-ink);
+  .opf {
+    --opf-blue: #1141fb;
+    --opf-blue-2: #3d66ff;
+    --opf-ink: #0b1020;
+    --opf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 0; padding: 0; margin: auto; background: transparent; color: var(--opf-ink);
     inline-size: min(460px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px);
     overflow: visible;
     font-family: var(--font-body--family, Inter, sans-serif);
   }
-  .ocf::backdrop { background: rgb(5 8 20 / 0.55); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
-  .ocf.is-open::backdrop { opacity: 1; }
-  .ocf__panel {
+  .opf::backdrop { background: rgb(5 8 20 / 0.55); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
+  .opf.is-open::backdrop { opacity: 1; }
+  .opf__panel {
     position: relative; overflow: hidden;
     background: linear-gradient(180deg, #ffffff 0%, #f3f4f8 100%);
     border-radius: 26px; padding: 22px 20px 20px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.6) inset;
     transform: translateY(24px) scale(0.96); opacity: 0;
-    transition: transform 0.45s var(--ocf-ease), opacity 0.3s ease;
+    transition: transform 0.45s var(--opf-ease), opacity 0.3s ease;
   }
-  .ocf.is-open .ocf__panel { transform: none; opacity: 1; }
+  .opf.is-open .opf__panel { transform: none; opacity: 1; }
 
-  .ocf__top { display: flex; align-items: center; justify-content: space-between; margin-block-end: 8px; }
-  .ocf__dots { display: flex; gap: 6px; align-items: center; }
-  .ocf__dot { inline-size: 8px; block-size: 8px; border-radius: 99px; background: #d9dce6; transition: inline-size 0.35s var(--ocf-ease), background 0.35s ease; }
-  .ocf__dot.is-on { inline-size: 26px; background: var(--ocf-blue); }
-  .ocf__tools { display: flex; align-items: center; gap: 6px; }
-  .ocf__icon {
+  .opf__top { display: flex; align-items: center; justify-content: space-between; margin-block-end: 8px; }
+  .opf__dots { display: flex; gap: 6px; align-items: center; }
+  .opf__dot { inline-size: 8px; block-size: 8px; border-radius: 99px; background: #d9dce6; transition: inline-size 0.35s var(--opf-ease), background 0.35s ease; }
+  .opf__dot.is-on { inline-size: 26px; background: var(--opf-blue); }
+  .opf__tools { display: flex; align-items: center; gap: 6px; }
+  .opf__icon {
     display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 12px;
-    border: 0; background: transparent; color: var(--ocf-ink); cursor: pointer;
+    border: 0; background: transparent; color: var(--opf-ink); cursor: pointer;
   }
-  .ocf__icon:hover { background: rgb(17 65 251 / 0.08); }
-  .ocf__icon[hidden] { display: none; }
-  .ocf__mute .ocf__snd-off { display: none; }
-  .ocf__mute[aria-pressed="true"] .ocf__snd-on { display: none; }
-  .ocf__mute[aria-pressed="true"] .ocf__snd-off { display: block; }
-  .ocf__close {
+  .opf__icon:hover { background: rgb(17 65 251 / 0.08); }
+  .opf__icon[hidden] { display: none; }
+  .opf__mute .opf__snd-off { display: none; }
+  .opf__mute[aria-pressed="true"] .opf__snd-on { display: none; }
+  .opf__mute[aria-pressed="true"] .opf__snd-off { display: block; }
+  .opf__close {
     display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 14px; border: 0; cursor: pointer; color: #fff;
-    background: linear-gradient(180deg, var(--ocf-blue-2), var(--ocf-blue));
+    background: linear-gradient(180deg, var(--opf-blue-2), var(--opf-blue));
     box-shadow: 0 6px 16px rgb(17 65 251 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35);
-    transition: transform 0.2s var(--ocf-ease);
+    transition: transform 0.2s var(--opf-ease);
   }
-  .ocf__close:hover { transform: rotate(90deg); }
+  .opf__close:hover { transform: rotate(90deg); }
 
-  .ocf__viewport { overflow: hidden; margin-inline: -4px; padding-inline: 4px; }
-  .ocf__track { display: grid; grid-template-columns: 100% 100%; transition: transform 0.5s var(--ocf-ease); }
-  .ocf__track.is-step2 { transform: translateX(-100%); }
-  .ocf__step { min-inline-size: 0; padding: 4px 4px 2px; }
-  .ocf__step[aria-hidden="true"] { visibility: hidden; transition: visibility 0s 0.5s; }
+  .opf__viewport { overflow: hidden; margin-inline: -4px; padding-inline: 4px; }
+  .opf__track { display: grid; grid-template-columns: 100% 100%; transition: transform 0.5s var(--opf-ease); }
+  .opf__track.is-step2 { transform: translateX(-100%); }
+  .opf__step { min-inline-size: 0; padding: 4px 4px 2px; }
+  .opf__step[aria-hidden="true"] { visibility: hidden; transition: visibility 0s 0.5s; }
 
-  .ocf__title { margin: 6px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--ocf-ink); }
-  .ocf__sub { margin: 0 0 18px; font-size: 13px; color: #6b7184; }
-  .ocf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .opf__title { margin: 6px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--opf-ink); }
+  .opf__sub { margin: 0 0 18px; font-size: 13px; color: #6b7184; }
+  .opf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 
-  .ocf__row {
+  .opf__row {
     position: relative; display: flex; align-items: center; gap: 14px; inline-size: 100%;
     padding: 10px 16px 10px 10px; min-block-size: 64px; text-align: start;
     border-radius: 18px; border: 1px solid rgb(11 16 32 / 0.1); cursor: pointer;
-    background: #fff; color: var(--ocf-ink); font: inherit;
+    background: #fff; color: var(--opf-ink); font: inherit;
     box-shadow: 0 2px 6px rgb(11 16 32 / 0.06);
-    transition: transform 0.25s var(--ocf-ease), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.25s var(--opf-ease), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     opacity: 0; transform: translateY(10px);
   }
-  .ocf__step.is-live .ocf__row { animation: ocf-in 0.45s var(--ocf-ease) forwards; animation-delay: calc(var(--i, 0) * 55ms); }
-  @keyframes ocf-in { to { opacity: 1; transform: none; } }
-  .ocf__row:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(17 65 251 / 0.18); }
-  .ocf__row:active { transform: scale(0.98); }
-  .ocf__row--daw, .ocf__row.is-on {
-    background: linear-gradient(180deg, var(--ocf-blue-2) 0%, var(--ocf-blue) 100%);
+  .opf__step.is-live .opf__row { animation: opf-in 0.45s var(--opf-ease) forwards; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes opf-in { to { opacity: 1; transform: none; } }
+  .opf__row:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(17 65 251 / 0.18); }
+  .opf__row:active { transform: scale(0.98); }
+  .opf__row--daw, .opf__row.is-on {
+    background: linear-gradient(180deg, var(--opf-blue-2) 0%, var(--opf-blue) 100%);
     border-color: rgb(255 255 255 / 0.25); color: #fff;
     box-shadow: 0 8px 20px rgb(17 65 251 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
-  .ocf__row[disabled] { cursor: default; opacity: 0.55 !important; }
-  .ocf__row[disabled]:hover { transform: none; box-shadow: 0 2px 6px rgb(11 16 32 / 0.06); }
-  .ocf__row--lock { cursor: default; }
-  .ocf__row--lock:hover { transform: none; }
+  .opf__row[disabled] { cursor: default; opacity: 0.55 !important; }
+  .opf__row[disabled]:hover { transform: none; box-shadow: 0 2px 6px rgb(11 16 32 / 0.06); }
+  .opf__row--lock { cursor: default; }
+  .opf__row--lock:hover { transform: none; }
 
-  .ocf__tile {
+  .opf__tile {
     flex: 0 0 auto; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px;
-    background: #fff; color: var(--ocf-ink); font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
+    background: #fff; color: var(--opf-ink); font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   }
-  .ocf__thumb { flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: 10px; object-fit: cover; background: #e8eaf1; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
-  .ocf__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
-  .ocf__name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; text-transform: lowercase; }
-  .ocf__meta { font-size: 12px; font-weight: 600; opacity: 0.8; }
-  .ocf__row:not(.is-on):not(.ocf__row--daw) .ocf__meta { color: var(--ocf-blue); opacity: 1; }
-  .ocf__price { flex: 0 0 auto; font-size: 16px; font-weight: 800; }
-  .ocf__chev { flex: 0 0 auto; opacity: 0.9; transition: transform 0.25s var(--ocf-ease); }
-  .ocf__row:hover .ocf__chev { transform: translateX(3px); }
-  .ocf__check {
+  .opf__thumb { flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: 10px; object-fit: cover; background: #e8eaf1; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  .opf__text { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+  .opf__name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; text-transform: lowercase; }
+  .opf__meta { font-size: 12px; font-weight: 600; opacity: 0.8; }
+  .opf__row:not(.is-on):not(.opf__row--daw) .opf__meta { color: var(--opf-blue); opacity: 1; }
+  .opf__price { flex: 0 0 auto; font-size: 16px; font-weight: 800; }
+  .opf__chev { flex: 0 0 auto; opacity: 0.9; transition: transform 0.25s var(--opf-ease); }
+  .opf__row:hover .opf__chev { transform: translateX(3px); }
+  .opf__check {
     flex: 0 0 auto; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%;
-    border: 2px solid rgb(11 16 32 / 0.2); color: transparent; transition: all 0.25s var(--ocf-ease);
+    border: 2px solid rgb(11 16 32 / 0.2); color: transparent; transition: all 0.25s var(--opf-ease);
   }
-  .ocf__row.is-on .ocf__check { border-color: #fff; background: #fff; color: var(--ocf-blue); animation: ocf-pop 0.35s var(--ocf-ease); }
-  @keyframes ocf-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-  .ocf__badge {
+  .opf__row.is-on .opf__check { border-color: #fff; background: #fff; color: var(--opf-blue); animation: opf-pop 0.35s var(--opf-ease); }
+  @keyframes opf-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .opf__badge {
     position: absolute; inset-block-start: -10px; inset-inline-end: 12px;
-    padding: 3px 9px; border-radius: 99px; background: #fff; color: var(--ocf-blue);
+    padding: 3px 9px; border-radius: 99px; background: #fff; color: var(--opf-blue);
     font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   }
 
-  .ocf__foot { margin-block-start: 18px; }
-  .ocf__total-row { display: flex; align-items: baseline; gap: 10px; }
-  .ocf__total { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-  .ocf__was { font-size: 18px; color: #8b90a1; }
-  .ocf__hint { margin: 6px 0 14px; font-size: 13px; color: #6b7184; min-block-size: 1.3em; }
-  .ocf__hint b { color: var(--ocf-blue); }
-  .ocf__checkout {
+  .opf__foot { margin-block-start: 18px; }
+  .opf__total-row { display: flex; align-items: baseline; gap: 10px; }
+  .opf__total { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .opf__was { font-size: 18px; color: #8b90a1; }
+  .opf__hint { margin: 6px 0 14px; font-size: 13px; color: #6b7184; min-block-size: 1.3em; }
+  .opf__hint b { color: var(--opf-blue); }
+  .opf__checkout {
     display: flex; align-items: center; justify-content: center; gap: 10px; inline-size: 100%; block-size: 58px;
     border: 0; border-radius: 18px; cursor: pointer; color: #fff; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
-    background: linear-gradient(180deg, var(--ocf-blue-2), var(--ocf-blue));
+    background: linear-gradient(180deg, var(--opf-blue-2), var(--opf-blue));
     box-shadow: 0 12px 28px rgb(17 65 251 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.3);
-    transition: transform 0.25s var(--ocf-ease), box-shadow 0.25s ease;
+    transition: transform 0.25s var(--opf-ease), box-shadow 0.25s ease;
   }
-  .ocf__checkout:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgb(17 65 251 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.3); }
-  .ocf__checkout svg { transition: transform 0.25s var(--ocf-ease); }
-  .ocf__checkout:hover svg { transform: translateX(4px); }
-  .ocf__checkout[aria-busy="true"] { opacity: 0.8; cursor: progress; }
-  .ocf__error { margin: 10px 0 0; font-size: 13px; color: #c62828; }
-  .ocf :focus-visible { outline: 2px solid var(--ocf-blue); outline-offset: 2px; }
+  .opf__checkout:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgb(17 65 251 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  .opf__checkout svg { transition: transform 0.25s var(--opf-ease); }
+  .opf__checkout:hover svg { transform: translateX(4px); }
+  .opf__checkout[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+  .opf__error { margin: 10px 0 0; font-size: 13px; color: #c62828; }
+  .opf :focus-visible { outline: 2px solid var(--opf-blue); outline-offset: 2px; }
 
   @media (max-width: 749px) {
-    .ocf { inline-size: 100vw; max-inline-size: 100vw; margin: auto 0 0; }
-    .ocf__panel { border-radius: 26px 26px 0 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); transform: translateY(100%); }
+    .opf { inline-size: 100vw; max-inline-size: 100vw; margin: auto 0 0; }
+    .opf__panel { border-radius: 26px 26px 0 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); transform: translateY(100%); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ocf__panel, .ocf__track, .ocf__row, .ocf__dot, .ocf__close, .ocf::backdrop { transition: none !important; animation: none !important; }
-    .ocf__row { opacity: 1; transform: none; }
+    .opf__panel, .opf__track, .opf__row, .opf__dot, .opf__close, .opf::backdrop { transition: none !important; animation: none !important; }
+    .opf__row { opacity: 1; transform: none; }
   }
 </style>
 
@@ -271,7 +271,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ---- tiny synth for UI sounds (no files) ---- */
-    let muted = false; try { muted = localStorage.getItem('ocf-muted') === '1'; } catch (e) {}
+    let muted = false; try { muted = localStorage.getItem('opf-muted') === '1'; } catch (e) {}
     let ctx;
     const audio = () => { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
     const tone = (f, t0, dur, type = 'sine', vol = 0.06, f2) => {
@@ -303,18 +303,18 @@
 
     /* ---- elements ---- */
     const $ = (s) => dlg.querySelector(s);
-    const track = $('[data-ocf-track]'), steps = dlg.querySelectorAll('.ocf__step'), dots = dlg.querySelectorAll('.ocf__dot');
-    const dawList = $('[data-ocf-daws]'), itemList = $('[data-ocf-items]'), backBtn = $('[data-ocf-back]');
-    const muteBtn = $('[data-ocf-mute]'); muteBtn.setAttribute('aria-pressed', String(muted));
-    const totalEl = $('[data-ocf-total]'), wasEl = $('[data-ocf-was]'), hintEl = $('[data-ocf-hint]'), sub2 = $('[data-ocf-sub2]');
-    const checkoutBtn = $('[data-ocf-checkout]'), checkoutLabel = $('[data-ocf-checkout-label]'), errEl = $('[data-ocf-error]');
+    const track = $('[data-opf-track]'), steps = dlg.querySelectorAll('.opf__step'), dots = dlg.querySelectorAll('.opf__dot');
+    const dawList = $('[data-opf-daws]'), itemList = $('[data-opf-items]'), backBtn = $('[data-opf-back]');
+    const muteBtn = $('[data-opf-mute]'); muteBtn.setAttribute('aria-pressed', String(muted));
+    const totalEl = $('[data-opf-total]'), wasEl = $('[data-opf-was]'), hintEl = $('[data-opf-hint]'), sub2 = $('[data-opf-sub2]');
+    const checkoutBtn = $('[data-opf-checkout]'), checkoutLabel = $('[data-opf-checkout-label]'), errEl = $('[data-opf-error]');
     const checkoutText = checkoutLabel.textContent;
 
     let state = { main: null, daw: null, picks: new Set(), skipDaw: false, opener: null };
     const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const chev = '<svg class="ocf__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const checkSvg = '<span class="ocf__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    const chev = '<svg class="opf__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const checkSvg = '<span class="opf__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     const variantFor = (p, daw) => p.variants.find((v) => v.available && v.daw.toLowerCase() === String(daw).toLowerCase());
 
     const go = (n, sound) => {
@@ -322,9 +322,9 @@
       steps.forEach((s) => { const on = Number(s.dataset.step) === n; s.setAttribute('aria-hidden', String(!on)); s.toggleAttribute('inert', !on); s.classList.remove('is-live'); if (on) { void s.offsetWidth; s.classList.add('is-live'); } });
       dots.forEach((d, i) => d.classList.toggle('is-on', i === n - 1));
       backBtn.hidden = !(n === 2 && !state.skipDaw);
-      dlg.setAttribute('aria-labelledby', 'ocf-title-' + n);
+      dlg.setAttribute('aria-labelledby', 'opf-title-' + n);
       if (sound) SFX[sound]();
-      const first = dlg.querySelector('.ocf__step[data-step="' + n + '"] button:not([disabled])');
+      const first = dlg.querySelector('.opf__step[data-step="' + n + '"] button:not([disabled])');
       if (first) setTimeout(() => first.focus({ preventScroll: true }), reduce ? 0 : 320);
     };
 
@@ -332,9 +332,9 @@
       dawList.replaceChildren();
       state.main.variants.filter((v) => v.available).forEach((v, i) => {
         const info = dawInfo(v.daw);
-        const li = el('li'); const b = el('button', 'ocf__row ocf__row--daw');
+        const li = el('li'); const b = el('button', 'opf__row opf__row--daw');
         b.type = 'button'; b.style.setProperty('--i', i);
-        b.innerHTML = '<span class="ocf__tile" style="color:' + info.color + '">' + esc(info.mono) + '</span><span class="ocf__text"><span class="ocf__name">' + esc(info.name) + '</span></span>' + chev;
+        b.innerHTML = '<span class="opf__tile" style="color:' + info.color + '">' + esc(info.mono) + '</span><span class="opf__text"><span class="opf__name">' + esc(info.name) + '</span></span>' + chev;
         b.addEventListener('click', () => { SFX.tap(); state.daw = v.daw; renderItems(); go(2, 'next'); });
         li.append(b); dawList.append(li);
       });
@@ -346,17 +346,17 @@
       state.picks.clear();
       let i = 0;
       const mainV = variantFor(state.main, state.daw);
-      const mainLi = el('li'), mainRow = el('div', 'ocf__row ocf__row--lock is-on');
+      const mainLi = el('li'), mainRow = el('div', 'opf__row opf__row--lock is-on');
       mainRow.style.setProperty('--i', i++);
-      mainRow.innerHTML = '<img class="ocf__thumb" src="' + esc(state.main.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(state.main.title) + '</span><span class="ocf__meta">' + T.pick + ' · ' + esc(dawInfo(state.daw).name) + '</span></span><span class="ocf__price">' + money(mainV.price) + '</span>';
+      mainRow.innerHTML = '<img class="opf__thumb" src="' + esc(state.main.image) + '" alt="" width="44" height="44"><span class="opf__text"><span class="opf__name">' + esc(state.main.title) + '</span><span class="opf__meta">' + T.pick + ' · ' + esc(dawInfo(state.daw).name) + '</span></span><span class="opf__price">' + money(mainV.price) + '</span>';
       mainLi.append(mainRow); itemList.append(mainLi);
       let offered = 0;
       others.forEach((p, k) => {
         const v = variantFor(p, state.daw);
-        const li = el('li'), b = el('button', 'ocf__row');
+        const li = el('li'), b = el('button', 'opf__row');
         b.type = 'button'; b.style.setProperty('--i', i++);
         const meta = v ? (k === 0 ? T.most : T.often) : T.only(dawInfo(state.daw).name);
-        b.innerHTML = '<img class="ocf__thumb" src="' + esc(p.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(p.title) + '</span><span class="ocf__meta">' + esc(meta) + '</span></span>' + (v ? '<span class="ocf__price">' + money(v.price) + '</span>' + checkSvg : '');
+        b.innerHTML = '<img class="opf__thumb" src="' + esc(p.image) + '" alt="" width="44" height="44"><span class="opf__text"><span class="opf__name">' + esc(p.title) + '</span><span class="opf__meta">' + esc(meta) + '</span></span>' + (v ? '<span class="opf__price">' + money(v.price) + '</span>' + checkSvg : '');
         if (!v) { b.disabled = true; } else {
           offered++;
           b.setAttribute('aria-pressed', 'false');
@@ -371,9 +371,9 @@
         li.append(b); itemList.append(li);
       });
       if (D.gift) {
-        const li = el('li'), r = el('div', 'ocf__row ocf__row--lock is-on');
+        const li = el('li'), r = el('div', 'opf__row opf__row--lock is-on');
         r.style.setProperty('--i', i++);
-        r.innerHTML = '<span class="ocf__badge">' + T.gift + '</span><img class="ocf__thumb" src="' + esc(D.gift.image) + '" alt="" width="44" height="44"><span class="ocf__text"><span class="ocf__name">' + esc(D.gift.title) + '</span><span class="ocf__meta">' + T.giftMeta + '</span></span><span class="ocf__price">' + T.free + '</span>';
+        r.innerHTML = '<span class="opf__badge">' + T.gift + '</span><img class="opf__thumb" src="' + esc(D.gift.image) + '" alt="" width="44" height="44"><span class="opf__text"><span class="opf__name">' + esc(D.gift.title) + '</span><span class="opf__meta">' + T.giftMeta + '</span></span><span class="opf__price">' + T.free + '</span>';
         li.append(r); itemList.append(li);
       }
       sub2.textContent = T.sub(!!D.gift);
@@ -390,7 +390,7 @@
     };
     const renderTotal = (instant) => {
       const mainV = variantFor(state.main, state.daw);
-      let full = mainV.price; itemList.querySelectorAll('.ocf__row.is-on[data-vid]').forEach((b) => { full += Number(b.dataset.price); });
+      let full = mainV.price; itemList.querySelectorAll('.opf__row.is-on[data-vid]').forEach((b) => { full += Number(b.dataset.price); });
       const count = 1 + state.picks.size;
       const now = count >= 2 ? Math.round(full * 0.9) : full;
       wasEl.hidden = count < 2; wasEl.textContent = money(full);
@@ -424,11 +424,11 @@
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
       if (open(a.dataset.ocaFlow, a)) e.preventDefault();
     });
-    $('[data-ocf-close]').addEventListener('click', close);
+    $('[data-opf-close]').addEventListener('click', close);
     backBtn.addEventListener('click', () => go(1, 'back'));
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
-    muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.setAttribute('aria-pressed', String(muted)); try { localStorage.setItem('ocf-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) SFX.tap(); });
+    muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.setAttribute('aria-pressed', String(muted)); try { localStorage.setItem('opf-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) SFX.tap(); });
 
     checkoutBtn.addEventListener('click', async () => {
       if (checkoutBtn.getAttribute('aria-busy') === 'true') return;

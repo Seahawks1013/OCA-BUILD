@@ -356,6 +356,9 @@
     background: #000;
   }
   .avc__slide.is-inline .avc__card { visibility: hidden; }
+  /* Full screen keeps the whole vertical clip instead of cropping it to the screen */
+  .avc__inline-video:fullscreen,
+  .avc__inline-video:-webkit-full-screen { object-fit: contain; inline-size: 100%; block-size: 100%; background: #000; }
   @keyframes avc-inline-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .avc__inline { animation: none; } }
 
