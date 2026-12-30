@@ -299,7 +299,7 @@
       remove: () => { tone(880, 0, 0.08, 'sine', 0.04); tone(560, 0.05, 0.1, 'sine', 0.035); },
       next: () => whoosh(true), back: () => whoosh(false),
       close: () => tone(700, 0, 0.1, 'sine', 0.035, 420),
-      checkout: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22, 'sine', 0.045)); }
+      checkout: () => { if (window.OCASFX) window.OCASFX.play('checkout'); else [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22, 'sine', 0.045)); }
     };
 
     /* ---- elements ---- */
@@ -435,7 +435,7 @@
     checkoutBtn.addEventListener('click', async () => {
       if (checkoutBtn.getAttribute('aria-busy') === 'true') return;
       checkoutBtn.setAttribute('aria-busy', 'true'); errEl.hidden = true;
-      checkoutLabel.textContent = T.going; SFX.checkout();
+      checkoutLabel.textContent = T.going; SFX.checkout(); const soundStart = performance.now();
       const root = D.root.endsWith('/') ? D.root : D.root + '/';
       const items = [{ id: variantFor(state.main, state.daw).id, quantity: 1 }];
       state.picks.forEach((id) => items.push({ id, quantity: 1 }));
@@ -446,6 +446,8 @@
         }
         const res = await fetch(root + 'cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items }) });
         if (!res.ok) throw new Error('add failed');
+        const wait = muted ? 0 : Math.max(0, 1100 - (performance.now() - soundStart)); // let the sound land before leaving
+        if (wait) await new Promise((r) => setTimeout(r, wait));
         window.location.href = '/checkout' + (D.locale ? '?locale=' + encodeURIComponent(D.locale) : '');
       } catch (err) {
         checkoutBtn.removeAttribute('aria-busy'); checkoutLabel.textContent = checkoutText;

@@ -80,6 +80,55 @@
       s.connect(f).connect(g).connect(master); s.start(t);
     };
 
+    /* Big "you did it" moment: quick riser into a sub hit, a bright stacked chord, sparkles and a shimmer tail. */
+    const grand = () => {
+      const a = audio(); if (!a || muted) return;
+      const t0 = a.currentTime + 0.01, hit = t0 + 0.14;
+      const bus = a.createGain(); bus.gain.value = 1;
+      const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
+      bus.connect(comp).connect(master);
+      // stereo-ish width via a short delay "room"
+      const dl = a.createDelay(); dl.delayTime.value = 0.09; const fb = a.createGain(); fb.gain.value = 0.28; const wet = a.createGain(); wet.gain.value = 0.22;
+      bus.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(comp);
+      const env = (g, t, peak, atk, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + atk + dec); };
+      // 1) riser
+      const len = 0.16, nb = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (i / nd.length);
+      const ns = a.createBufferSource(), nf = a.createBiquadFilter(), ng = a.createGain();
+      ns.buffer = nb; nf.type = 'bandpass'; nf.Q.value = 2; nf.frequency.setValueAtTime(700, t0); nf.frequency.exponentialRampToValueAtTime(6000, hit);
+      ng.gain.value = 0.09; ns.connect(nf).connect(ng).connect(bus); ns.start(t0);
+      const ro = a.createOscillator(), rg = a.createGain(); ro.type = 'sine';
+      ro.frequency.setValueAtTime(330, t0); ro.frequency.exponentialRampToValueAtTime(1320, hit); env(rg, t0, 0.03, 0.12, 0.05); ro.connect(rg).connect(bus); ro.start(t0); ro.stop(hit + 0.1);
+      // 2) sub hit
+      const so = a.createOscillator(), sg = a.createGain(); so.type = 'sine';
+      so.frequency.setValueAtTime(160, hit); so.frequency.exponentialRampToValueAtTime(42, hit + 0.5); env(sg, hit, 0.22, 0.005, 0.55);
+      so.connect(sg).connect(comp); so.start(hit); so.stop(hit + 0.7);
+      // click/snap on the hit
+      const cb = a.createBuffer(1, Math.floor(a.sampleRate * 0.12), a.sampleRate), cd = cb.getChannelData(0);
+      for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cd.length, 3);
+      const cs = a.createBufferSource(), cf = a.createBiquadFilter(), cg = a.createGain();
+      cs.buffer = cb; cf.type = 'highpass'; cf.frequency.value = 1800; cg.gain.value = 0.12; cs.connect(cf).connect(cg).connect(bus); cs.start(hit);
+      // 3) bright chord (C major add 9), detuned saws through an opening filter
+      const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
+      lp.frequency.setValueAtTime(700, hit); lp.frequency.exponentialRampToValueAtTime(5200, hit + 0.12); lp.frequency.exponentialRampToValueAtTime(1400, hit + 1.4);
+      const cgain = a.createGain(); env(cgain, hit, 0.11, 0.02, 1.5); lp.connect(cgain).connect(bus);
+      [261.63, 392.0, 523.25, 587.33, 659.25, 783.99].forEach((f) => {
+        [-7, 7].forEach((det) => {
+          const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+          const g = a.createGain(); g.gain.value = 0.11; o.connect(g).connect(lp); o.start(hit); o.stop(hit + 1.7);
+        });
+      });
+      // 4) sparkle arpeggio
+      [1046.5, 1318.5, 1568.0, 2093.0, 2637.0].forEach((f, i) => {
+        const t = hit + 0.04 + i * 0.055, o = a.createOscillator(), g = a.createGain();
+        o.type = 'triangle'; o.frequency.value = f; env(g, t, 0.045, 0.004, 0.35); o.connect(g).connect(bus); o.start(t); o.stop(t + 0.45);
+      });
+      // 5) shimmer tail
+      const sh = a.createOscillator(), shg = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+      sh.type = 'sine'; sh.frequency.value = 3136; lfo.frequency.value = 7; lg.gain.value = 18; lfo.connect(lg).connect(sh.frequency);
+      env(shg, hit + 0.3, 0.018, 0.08, 1.1); sh.connect(shg).connect(bus); sh.start(hit + 0.3); lfo.start(hit + 0.3); sh.stop(hit + 1.6); lfo.stop(hit + 1.6);
+    };
+
     const SOUNDS = {
       hover: () => tone(1800, 0, 0.03, 'sine', 0.012),
       tap: () => tone(1250, 0, 0.05, 'triangle', 0.035),
@@ -94,6 +143,7 @@
       off: () => { tone(990, 0, 0.06, 'sine', 0.035); tone(660, 0.04, 0.08, 'sine', 0.03); },
       add: () => { tone(660, 0, 0.09, 'sine', 0.05); tone(990, 0.06, 0.12, 'sine', 0.045); tone(1320, 0.12, 0.16, 'sine', 0.03); },
       remove: () => { tone(880, 0, 0.08, 'sine', 0.04); tone(560, 0.05, 0.1, 'sine', 0.035); },
+      checkout: grand,
       success: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22, 'sine', 0.04)); },
       error: () => { tone(330, 0, 0.12, 'square', 0.02); tone(247, 0.1, 0.16, 'square', 0.02); },
       type: () => tone(2200 + Math.random() * 400, 0, 0.018, 'triangle', 0.008)
@@ -139,6 +189,7 @@
       const cls = String(el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('name') || '');
       const t = cls.toLowerCase();
       if (el.matches('summary')) return null; // handled by toggle event
+      if (el.matches('[name="checkout"], a[href^="/checkout"], a[href*="/checkout?"]')) return 'checkout';
       if (/close|dismiss|fechar/.test(t)) return 'close';
       if (/next|right|próximo|proximo/.test(t)) return 'next';
       if (/prev|previous|left|anterior/.test(t)) return 'back';

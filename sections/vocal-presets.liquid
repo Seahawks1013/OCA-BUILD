@@ -215,7 +215,7 @@
                         <span class="vp__price-note">{{ section.settings.price_note }}</span>
                       {%- endif -%}
                     </p>
-                    <a class="vp__btn" href="{{ product.url }}" aria-label="{{ section.settings.button_label | escape }}: {{ product.title | escape }}">
+                    <a class="vp__btn" href="{{ product.url }}" data-oca-flow="{{ product.handle }}" aria-haspopup="dialog" aria-label="{{ section.settings.button_label | escape }}: {{ product.title | escape }}">
                       <span>{{ section.settings.button_label | default: 'Get the preset' }}</span>
                       <span class="vp__btn-arrow" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
