@@ -18,13 +18,23 @@
   endif
 %}
 
+{% liquid
+  # OneClickAudio: express checkout skips the cart, so preset buyers would miss the free guide.
+  # Hidden for anything in the Vocal Presets collection. Still available at checkout.
+  assign is_preset = false
+  assign product_collections = product.collections | map: 'handle'
+  if product_collections contains 'vocal-presets'
+    assign is_preset = true
+  endif
+%}
+
 {% capture accelerated_checkout_button %}
-  {% if product != blank and form_obj != blank %}
+  {% if product != blank and form_obj != blank and is_preset == false %}
     {{ form_obj | payment_button }}
   {% endif %}
 {% endcapture %}
 
-{% if accelerated_checkout_button != blank %}
+{% if accelerated_checkout_button != blank and is_preset == false %}
   <div
     class="accelerated-checkout-block"
     ref="acceleratedCheckoutButtonContainer"
