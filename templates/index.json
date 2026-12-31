@@ -624,8 +624,8 @@
             "features": "Ready in 60 seconds | Drag it in, sing, done\nNo plugins to buy | Stock version included\nFits your genre | Hip-hop, R&B, pop, indie\nYours forever | One-time payment",
             "blurb_pt": "Voz pronta pra rádio, sem engenheiro e sem sessão de estúdio.",
             "features_pt": "Pronto em 60 segundos | Arraste, cante, pronto\nSem comprar plugins | Versão stock inclusa\nCombina com seu gênero | Trap, funk, R&B, pop\nSeu pra sempre | Pagamento único",
-            "raw_audio": "Bandit_DRY.wav",
-            "preset_audio": "Bandit_WET.wav",
+            "raw_audio": "Bandit_DRY_v2.wav",
+            "preset_audio": "Bandit_WET_v2.wav",
             "rating": "4.8",
             "reviews_count": "1,800+",
             "reviews_url": ""
