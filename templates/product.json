@@ -16,9 +16,9 @@
           "settings": {
             "product": "gabe-chain",
             "question": "Why is it called the Gabe Chain?",
-            "answer": "<p>Gabe started giving mixing lessons, and the name just stuck.</p>",
+            "answer": "<p>It's named after Gabe, co-founder of OneClickAudio. He started out as a mixing engineer and built the foundation of this chain. When he began giving mixing lessons, the name stuck. It's been used by everyone from new artists to artists with millions of monthly listeners.</p>",
             "question_pt": "Por que se chama Gabe Chain?",
-            "answer_pt": "<p>O Gabe começou a dar aulas de mixagem, e o nome pegou.</p>"
+            "answer_pt": "<p>O nome vem do Gabe, cofundador da OneClickAudio. Ele começou como engenheiro de mixagem e criou a base dessa chain. Quando passou a dar aulas de mixagem, o nome pegou. Ela já foi usada por todo tipo de artista, de quem está começando a quem tem milhões de ouvintes mensais.</p>"
           }
         },
         "who": {
@@ -26,9 +26,9 @@
           "settings": {
             "product": "gabe-chain",
             "question": "Who is Gabe?",
-            "answer": "<p>Gabriel Monteiro-Gomes, a mix and master engineer and producer in Los Angeles. He mixed and mastered Ovi Wood's catalog, and he's produced for Brazilian funk artists MC Anjim and MC Josh.</p><p><a href=\"https://soundbetter.com/profiles/686423-gabriel-monteiro-gomes\" target=\"_blank\">See Gabe's page</a></p>",
+            "answer": "<p>Gabriel Monteiro-Gomes, co-founder of OneClickAudio. He's a mix and master engineer and producer in Los Angeles. He mixed and mastered Ovi Wood's catalog, and he's produced for Brazilian funk artists MC Anjim and MC Josh.</p>",
             "question_pt": "Quem é o Gabe?",
-            "answer_pt": "<p>Gabriel Monteiro-Gomes, engenheiro de mix e master e produtor em Los Angeles. Ele mixou e masterizou o catálogo do Ovi Wood e já produziu para artistas de funk como MC Anjim e MC Josh.</p><p><a href=\"https://soundbetter.com/profiles/686423-gabriel-monteiro-gomes\" target=\"_blank\">Veja a página do Gabe</a></p>"
+            "answer_pt": "<p>Gabriel Monteiro-Gomes, cofundador da OneClickAudio. Ele é engenheiro de mix e master e produtor em Los Angeles. Ele mixou e masterizou o catálogo do Ovi Wood e já produziu para artistas de funk como MC Anjim e MC Josh.</p>"
           }
         },
         "sound": {
