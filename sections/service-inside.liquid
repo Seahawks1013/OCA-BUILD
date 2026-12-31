@@ -1,0 +1,133 @@
+{%- comment -%}
+  What a mixing service comes with: what you get, turnaround and how it works.
+  One "Service" block per product. Only the block that matches the page is shown.
+  "What you get" format, one per line:  Bold words | small detail
+{%- endcomment -%}
+{%- liquid
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign svc = nil
+  for block in section.blocks
+    if block.settings.product.handle == product.handle
+      assign svc = block
+      break
+    endif
+  endfor
+  assign st = section.settings
+  assign head = st.heading
+  assign steps_head = st.steps_heading
+  assign steps = st.steps
+  assign note = st.note
+  if is_pt
+    assign head = st.heading_pt | default: head
+    assign steps_head = st.steps_heading_pt | default: steps_head
+    assign steps = st.steps_pt | default: steps
+    assign note = st.note_pt | default: note
+  endif
+-%}
+{%- if svc != nil -%}
+{%- liquid
+  assign items = svc.settings.items
+  if is_pt
+    assign items = svc.settings.items_pt | default: items
+  endif
+  assign lines = items | newline_to_br | split: '<br />'
+  assign step_lines = steps | newline_to_br | split: '<br />'
+-%}
+<div class="svi" {{ svc.shopify_attributes }}>
+  <div class="svi__in">
+    <h2 class="svi__head">{{ head | escape }}</h2>
+    <div class="svi__grid">
+      <ul class="svi__items" role="list">
+        {%- for raw in lines -%}
+          {%- assign parts = raw | strip | split: '|' -%}
+          {%- if parts[0] == blank -%}{%- continue -%}{%- endif -%}
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L20 7"/></svg><span>{{ parts[0] | strip | escape }}{% if parts[1] != blank %}<small>{{ parts[1] | strip | escape }}</small>{% endif %}</span></li>
+        {%- endfor -%}
+      </ul>
+      <p class="svi__time">
+        <span>{% if is_pt %}Pronto em{% else %}Ready in{% endif %}</span>
+        <strong>{% if is_pt %}{{ svc.settings.days_pt | default: svc.settings.days | escape }}{% else %}{{ svc.settings.days | escape }}{% endif %}</strong>
+        <span>{% if is_pt %}dias úteis depois que recebemos seus arquivos{% else %}business days after we get your files{% endif %}</span>
+      </p>
+    </div>
+    <h2 class="svi__head svi__head--two">{{ steps_head | escape }}</h2>
+    <ol class="svi__steps">
+      {%- for raw in step_lines -%}
+        {%- assign parts = raw | strip | split: '|' -%}
+        {%- if parts[0] == blank -%}{%- continue -%}{%- endif -%}
+        <li><h3>{{ parts[0] | strip | escape }}</h3><p>{{ parts[1] | strip | escape }}</p></li>
+      {%- endfor -%}
+    </ol>
+    {%- if note != blank -%}<p class="svi__note">{{ note | escape }}</p>{%- endif -%}
+  </div>
+</div>
+<style>
+  .svi { --svi-ink: #0b1020; --svi-blue: #1141fb; --svi-muted: #5b5b58; background: {{ st.background_color }}; color: var(--svi-ink); padding: 72px var(--page-margin, 24px) 20px; }
+  .svi__in { max-width: 1160px; margin-inline: auto; }
+  .svi .svi__head { margin: 0 0 28px; font-family: var(--font-heading--family, inherit); font-size: clamp(42px, 6vw, 80px); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; text-transform: uppercase; color: var(--svi-ink); }
+  .svi .svi__head--two { margin-block-start: 72px; font-size: clamp(38px, 4.6vw, 60px); }
+  .svi__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px; }
+  .svi__items { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; margin: 0; padding: 34px; border-radius: 28px; background: #fff; list-style: none; }
+  .svi__items li { display: flex; gap: 12px; margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .svi__items svg { flex: 0 0 24px; width: 24px; height: 24px; fill: none; stroke: var(--svi-blue); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .svi__items small { display: block; margin-block-start: 4px; font-size: 16px; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--svi-muted); }
+  .svi .svi__time { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 34px; border-radius: 28px; background: linear-gradient(160deg, #3f6dff, #1141fb 55%, #0a2bc0); color: #fff; font-size: 18px; font-weight: 700; line-height: 1.35; }
+  .svi__time strong { margin-block: 8px 12px; font-size: clamp(58px, 6vw, 80px); font-weight: 900; line-height: 0.95; letter-spacing: -0.055em; white-space: nowrap; }
+  .svi__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; counter-reset: svi; }
+  .svi__steps li { counter-increment: svi; margin: 0; padding-block-start: 18px; border-block-start: 2px solid var(--svi-ink); }
+  .svi .svi__steps h3 { margin: 0 0 8px; font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; text-transform: none; color: var(--svi-ink); }
+  .svi__steps h3::before { content: counter(svi) '. '; color: var(--svi-blue); }
+  .svi .svi__steps p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--svi-muted); }
+  .svi .svi__note { max-width: 62ch; margin: 36px 0 0; font-size: 16px; line-height: 1.5; color: var(--svi-muted); }
+
+  /* Top of the page: same look as the preset pages */
+  main .product-details [class*="text_aEtTtq"] p ~ * { display: none; }
+  main .product-details [class*="text_aEtTtq"] p { font-size: 18px; }
+  main .product-details .text-block h1 { font-size: clamp(40px, 4.4vw, 64px) !important; font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; }
+  main .product-details product-price .price { font-size: clamp(30px, 3vw, 40px); font-weight: 900; line-height: 1; letter-spacing: -0.045em; }
+  main .product-details .add-to-cart-button { min-height: 56px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #3860fc, #1141fb); color: #fff; font-weight: 800; }
+  @media screen and (min-width: 750px) { main .product-information media-gallery .product-media-container, main .product-information media-gallery .product-media { border-radius: 24px; overflow: hidden; } }
+  @media screen and (max-width: 989px) {
+    .svi { padding-block: 48px 12px; }
+    .svi .svi__head { margin-block-end: 20px; }
+    .svi .svi__head--two { margin-block-start: 48px; }
+    .svi__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .svi__steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .svi .svi__time { padding: 24px; }
+  }
+  @media screen and (max-width: 620px) {
+    .svi__items { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px; }
+    .svi__items li { font-size: 19px; }
+  }
+</style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Service: what you get",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What you get." },
+    { "type": "text", "id": "heading_pt", "label": "Heading (Portuguese)" },
+    { "type": "text", "id": "steps_heading", "label": "Steps heading", "default": "How it works." },
+    { "type": "text", "id": "steps_heading_pt", "label": "Steps heading (Portuguese)" },
+    { "type": "textarea", "id": "steps", "label": "Steps", "info": "One per line: Title | text" },
+    { "type": "textarea", "id": "steps_pt", "label": "Steps (Portuguese)" },
+    { "type": "textarea", "id": "note", "label": "Small note" },
+    { "type": "textarea", "id": "note_pt", "label": "Small note (Portuguese)" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" }
+  ],
+  "blocks": [
+    { "type": "service", "name": "Service", "settings": [
+      { "type": "product", "id": "product", "label": "Product" },
+      { "type": "text", "id": "days", "label": "Business days" },
+      { "type": "text", "id": "days_pt", "label": "Business days (Portuguese)" },
+      { "type": "textarea", "id": "items", "label": "What you get", "info": "One per line: Bold words | small detail" },
+      { "type": "textarea", "id": "items_pt", "label": "What you get (Portuguese)" } ] }
+  ],
+  "presets": [{ "name": "Service: what you get" }]
+}
+{% endschema %}

@@ -6,7 +6,8 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "preset_faq": {
       "type": "preset-faq",
@@ -42,7 +43,11 @@
           }
         }
       },
-      "block_order": ["name_story", "who", "sound"],
+      "block_order": [
+        "name_story",
+        "who",
+        "sound"
+      ],
       "settings": {
         "heading": "Good to know.",
         "heading_pt": "Bom saber.",
@@ -116,7 +121,13 @@
           }
         }
       },
-      "block_order": ["fl", "ableton", "logic", "bandlab", "entry_fl"],
+      "block_order": [
+        "fl",
+        "ableton",
+        "logic",
+        "bandlab",
+        "entry_fl"
+      ],
       "settings": {
         "lead": "what's in",
         "heading": "The case",
@@ -591,12 +602,85 @@
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 48,
         "padding-block-end": 48
+      },
+      "disabled": true
+    },
+    "service_inside": {
+      "type": "service-inside",
+      "blocks": {
+        "mix": {
+          "type": "service",
+          "settings": {
+            "product": "mix-and-master",
+            "days": "4 to 7",
+            "days_pt": "4 a 7",
+            "items": "Up to 7 stems | The separate tracks of your song\nTuned and in time | Vocal tuning and time alignment\nClean, polished vocals | Noise cleanup and vocal processing\nFull, wide sound | Instrumental balancing and stereo imaging\nFinished WAV | Mixed and mastered\n2 revision rounds | Tell us what to change",
+            "items_pt": "Até 7 stems | As faixas separadas da sua música\nVoz afinada e no tempo | Afinação e alinhamento de tempo\nVoz limpa e polida | Limpeza de ruído e processamento vocal\nSom cheio e aberto | Equilíbrio do instrumental e imagem estéreo\nWAV finalizado | Mixado e masterizado\n2 rodadas de revisão | Diga o que quer mudar"
+          }
+        },
+        "pro": {
+          "type": "service",
+          "settings": {
+            "product": "mix-and-master-pro",
+            "days": "3 to 5",
+            "days_pt": "3 a 5",
+            "items": "8 stems or more | The separate tracks of your song\nTuned and in time | Vocal tuning and time alignment\nClean, polished vocals | Noise cleanup and vocal processing\nFull, wide sound | Instrumental balancing and stereo imaging\nFinished WAV | Mastered and ready for streaming\n2 revision rounds | We work through changes with you",
+            "items_pt": "8 stems ou mais | As faixas separadas da sua música\nVoz afinada e no tempo | Afinação e alinhamento de tempo\nVoz limpa e polida | Limpeza de ruído e processamento vocal\nSom cheio e aberto | Equilíbrio do instrumental e imagem estéreo\nWAV finalizado | Masterizado e pronto para streaming\n2 rodadas de revisão | Ajustamos tudo junto com você"
+          }
+        },
+        "master": {
+          "type": "service",
+          "settings": {
+            "product": "master-only",
+            "days": "2 to 4",
+            "days_pt": "2 a 4",
+            "items": "Send one file or stems | Already mixed\nLoud and balanced | Loudness and tone set for streaming\nFinished WAV | Mastered and ready for streaming\n2 revision rounds | Tell us what to change",
+            "items_pt": "Envie um arquivo ou stems | Já mixados\nVolume e equilíbrio | Volume e tom ajustados para streaming\nWAV finalizado | Masterizado e pronto para streaming\n2 rodadas de revisão | Diga o que quer mudar"
+          }
+        }
+      },
+      "block_order": [
+        "mix",
+        "pro",
+        "master"
+      ],
+      "settings": {
+        "heading": "What you get.",
+        "heading_pt": "O que você recebe.",
+        "steps_heading": "How it works.",
+        "steps_heading_pt": "Como funciona.",
+        "steps": "Order | Pick how many songs, then check out.\nSend your song | Your order email has a Submit your song button. Fill in the form and paste a link to your files from WeTransfer, Google Drive or Swiss Transfer.\nGet it back | We review your files, message you on WhatsApp, then send a preview and the final files.",
+        "steps_pt": "Faça o pedido | Escolha quantas músicas e finalize a compra.\nEnvie sua música | O e-mail do pedido tem um botão Submit your song. Preencha o formulário e cole um link dos seus arquivos do WeTransfer, Google Drive ou Swiss Transfer.\nReceba pronta | Revisamos seus arquivos, falamos com você no WhatsApp e enviamos uma prévia e os arquivos finais.",
+        "note": "Bundle and save: 2 songs get 10% off, 3 or more get 15% off, taken off at checkout. Send all your songs together.",
+        "note_pt": "Pacote com desconto: 2 músicas têm 10% de desconto, 3 ou mais têm 15%, aplicado no checkout. Envie todas as músicas juntas.",
+        "background_color": "#f1f1ef"
+      }
+    },
+    "you_may_like": {
+      "type": "you-may-like",
+      "settings": {
+        "lead": "you may",
+        "heading": "Also like",
+        "lead_pt": "você também",
+        "heading_pt": "Pode gostar",
+        "products": [
+          "gabe-chain",
+          "the-entry-log-preset",
+          "custom-vocal-preset",
+          "mix-and-master",
+          "mix-and-master-pro",
+          "master-only"
+        ],
+        "lines": "gabe-chain | Clean, polished vocals. Works in 4 DAWs. | Voz limpa e polida. Funciona em 4 DAWs.\nthe-entry-log-preset | Lo-fi, vintage vocals for FL Studio. | Voz lo-fi e vintage para FL Studio.\ncustom-vocal-preset | A preset built around your voice. | Um preset feito para a sua voz.\nmix-and-master | We finish your song. Up to 7 stems. | Finalizamos sua música. Até 7 stems.\nmix-and-master-pro | For bigger sessions, 8 stems or more. | Para sessões maiores, 8 stems ou mais.\nmaster-only | Already mixed? We master it. | Já está mixada? Nós masterizamos.",
+        "background_color": "#f1f1ef"
       }
     }
   },
   "order": [
     "main",
     "preset_inside",
+    "service_inside",
+    "you_may_like",
     "product_recommendations_qggXJq",
     "preset_faq"
   ]
