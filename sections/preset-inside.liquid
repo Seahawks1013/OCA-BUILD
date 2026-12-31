@@ -191,7 +191,7 @@
           t.querySelector('.pi__body').inert = !on;
         });
         const spin = this.querySelector('.pi__spin');
-        this.turn = (this.turn || 0) + 180;
+        this.turn = (this.turn || 0) + 360;
         spin.style.transform = 'rotate(' + this.turn + 'deg)';
       }
     });
@@ -249,7 +249,7 @@
   .pi__needs { margin: 16px 4px 0; font-size: 15px; line-height: 1.45; }
 
   /* Preset product page: same look as the homepage */
-  {% if hide_desc %}main .product-details [class*="text_aEtTtq"] { display: none; }{% endif %}
+  {% if hide_desc %}main .product-details [class*="text_aEtTtq"] p ~ * { display: none; } main .product-details [class*="text_aEtTtq"] p { font-size: 18px; }{% endif %}
   main .product-details .text-block h1 { font-size: clamp(40px, 4.4vw, 64px) !important; font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; }
   main .product-details product-price .price { font-size: clamp(30px, 3vw, 40px); font-weight: 900; letter-spacing: -0.045em; line-height: 1; }
   main .product-details .add-to-cart-button { min-height: 56px; border: 0; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, {{ accent }} 84%, #fff), {{ accent }}); color: #fff; font-weight: 800; }
@@ -297,7 +297,7 @@
         { "type": "text", "id": "daw", "label": "DAW", "info": "Same name as the DAW option on the product" },
         { "type": "text", "id": "label", "label": "Name shown on the button" },
         { "type": "color", "id": "accent", "label": "Accent (optional)" },
-        { "type": "checkbox", "id": "hide_description", "label": "Hide the description next to the cover", "default": false },
+        { "type": "checkbox", "id": "hide_description", "label": "Show only the first line of the description", "default": false },
         { "type": "textarea", "id": "contents", "label": "Contents", "info": "## Group | note, - Item | detail, * Plugin, Plugin (free)" },
         { "type": "textarea", "id": "contents_pt", "label": "Contents (Portuguese)" },
         { "type": "textarea", "id": "needs", "label": "What they need" },

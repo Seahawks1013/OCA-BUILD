@@ -1,0 +1,77 @@
+{%- comment -%} FAQ for one preset. Only questions whose product matches the page are shown. Uses the faq-buying styles. {%- endcomment -%}
+{%- liquid
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign total = 0
+  for block in section.blocks
+    if block.settings.product.handle == product.handle
+      assign total = total | plus: 1
+    endif
+  endfor
+  assign heading = section.settings.heading
+  if is_pt and section.settings.heading_pt != blank
+    assign heading = section.settings.heading_pt
+  endif
+  assign shown = 0
+-%}
+{%- if total > 0 -%}
+<div class="faq-buying" style="--faqb-bg: {{ section.settings.background_color }}; --faqb-body-color: #5f5f5c; --faqb-heading-size: 76px; --faqb-column-gap: 80px;">
+  <div class="faq-buying__inner">
+    <div class="faq-buying__intro">
+      <h2 class="faq-buying__heading">{{ heading | escape }}</h2>
+    </div>
+    <div class="faq-buying__list">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.product.handle != product.handle -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign shown = shown | plus: 1
+          assign question = block.settings.question
+          assign answer = block.settings.answer
+          if is_pt and block.settings.question_pt != blank
+            assign question = block.settings.question_pt
+          endif
+          if is_pt and block.settings.answer_pt != blank
+            assign answer = block.settings.answer_pt
+          endif
+        -%}
+        <details class="faq-buying__item" {% if shown == 1 %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary class="faq-buying__question">
+            <span class="faq-buying__question-text">{{ question | escape }}</span>
+            <span class="faq-buying__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-buying__answer">{{ answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Preset: FAQ",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Good to know." },
+    { "type": "text", "id": "heading_pt", "label": "Heading (Portuguese)", "default": "Bom saber." },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "question", "label": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer" },
+        { "type": "text", "id": "question_pt", "label": "Question (Portuguese)" },
+        { "type": "richtext", "id": "answer_pt", "label": "Answer (Portuguese)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Preset: FAQ" }]
+}
+{% endschema %}

@@ -8,6 +8,47 @@
  * ------------------------------------------------------------
  */{
   "sections": {
+    "preset_faq": {
+      "type": "preset-faq",
+      "blocks": {
+        "name_story": {
+          "type": "question",
+          "settings": {
+            "product": "gabe-chain",
+            "question": "Why is it called the Gabe Chain?",
+            "answer": "<p>Gabe started giving mixing lessons, and the name just stuck.</p>",
+            "question_pt": "Por que se chama Gabe Chain?",
+            "answer_pt": "<p>O Gabe começou a dar aulas de mixagem, e o nome pegou.</p>"
+          }
+        },
+        "who": {
+          "type": "question",
+          "settings": {
+            "product": "gabe-chain",
+            "question": "Who is Gabe?",
+            "answer": "<p>Gabriel Monteiro-Gomes, a mix and master engineer and producer in Los Angeles. He mixed and mastered Ovi Wood's catalog, and he's produced for Brazilian funk artists MC Anjim and MC Josh.</p><p><a href=\"https://soundbetter.com/profiles/686423-gabriel-monteiro-gomes\" target=\"_blank\">See Gabe's page</a></p>",
+            "question_pt": "Quem é o Gabe?",
+            "answer_pt": "<p>Gabriel Monteiro-Gomes, engenheiro de mix e master e produtor em Los Angeles. Ele mixou e masterizou o catálogo do Ovi Wood e já produziu para artistas de funk como MC Anjim e MC Josh.</p><p><a href=\"https://soundbetter.com/profiles/686423-gabriel-monteiro-gomes\" target=\"_blank\">Veja a página do Gabe</a></p>"
+          }
+        },
+        "sound": {
+          "type": "question",
+          "settings": {
+            "product": "gabe-chain",
+            "question": "What does it sound like?",
+            "answer": "<p>Mainstream. It's our clean, polished vocal sound. If you want something lo-fi, check out <a href=\"/products/the-entry-log-preset\">the Entry Log Preset</a>.</p>",
+            "question_pt": "Como é o som?",
+            "answer_pt": "<p>Mainstream. É o nosso som de voz limpo e polido. Se você quer algo mais lo-fi, conheça o <a href=\"/pt-br/products/the-entry-log-preset\">Entry Log Preset</a>.</p>"
+          }
+        }
+      },
+      "block_order": ["name_story", "who", "sound"],
+      "settings": {
+        "heading": "Good to know.",
+        "heading_pt": "Bom saber.",
+        "background_color": "#f1f1ef"
+      }
+    },
     "preset_inside": {
       "type": "preset-inside",
       "blocks": {
@@ -66,11 +107,12 @@
             "product": "the-entry-log-preset",
             "daw": "FL Studio",
             "label": "FL Studio",
+            "hide_description": true,
             "accent": "#d81e4f",
             "contents": "## Stock + Free | FL Studio's own plugins, plus four free downloads.\n- Main vocal chain\n- FX track\n- Reverb send\n- Delay send\n* Bertom Denoiser Classic (free), Fresh Air (free), T-De-Esser 2 (free), Polyverse Wider (free)\n## Pro | Built with outside plugins. Most are paid.\n- Main vocal chain\n- Lo-fi FX track\n- Reverb send\n- Delay send\n* Auto-Tune EFX+, UAD LA-2A, Waves NS1, Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, Fresh Air (free)\n## Guide | A PDF that walks you through it.\n- Setup guide | 2 pages, with links to every plugin",
             "contents_pt": "## Stock + Free | Plugins do próprio FL Studio, mais quatro downloads grátis.\n- Chain da voz principal\n- Faixa de FX\n- Send de reverb\n- Send de delay\n* Bertom Denoiser Classic (free), Fresh Air (free), T-De-Esser 2 (free), Polyverse Wider (free)\n## Pro | Feita com plugins de fora. A maioria é paga.\n- Chain da voz principal\n- Faixa de FX lo-fi\n- Send de reverb\n- Send de delay\n* Auto-Tune EFX+, UAD LA-2A, Waves NS1, Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, Fresh Air (free)\n## Guia | Um PDF em inglês com o passo a passo.\n- Guia de instalação | 2 páginas, com link pra cada plugin",
-            "needs": "For FL Studio only.",
-            "needs_pt": "Só pro FL Studio."
+            "needs": "For FL Studio only. Inspired by the sound of Jaydes. OneClickAudio is not affiliated with or endorsed by Jaydes.",
+            "needs_pt": "Só pro FL Studio. Inspirado no som do Jaydes. A OneClickAudio não é afiliada nem endossada por Jaydes."
           }
         }
       },
@@ -555,6 +597,7 @@
   "order": [
     "main",
     "preset_inside",
-    "product_recommendations_qggXJq"
+    "product_recommendations_qggXJq",
+    "preset_faq"
   ]
 }
