@@ -537,8 +537,8 @@
         "faq_item_F4XUpt": {
           "type": "faq_item",
           "settings": {
-            "question": "How soon do I get my files?",
-            "answer": "<p>The moment your payment clears. Your download links appear on the confirmation screen and a copy is emailed to you at the same time. Nothing ships, so there's nothing to wait on.</p>"
+            "question": "How soon do I get my vocal preset files?",
+            "answer": "<p>Our vocal presets are instant. Your download links show up right after you pay, and we email you a copy. Custom presets are built for your voice, so those take 4 to 7 business days after you send us your vocal.</p>"
           }
         },
         "faq_item_tqkfY8": {
@@ -568,6 +568,13 @@
             "question": "Will these work with my setup?",
             "answer": "<p>Each product page lists the software and plugin versions it was built for. Check that list before buying, and if you're still unsure, reach out and we'll tell you straight.</p>"
           }
+        },
+        "faq_item_gabe": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Why is it called the Gabe Chain?",
+            "answer": "<p>It's named after Gabe, co-founder of OneClickAudio. He started out as a mixing engineer and built the foundation of this chain. When he began giving mixing lessons, the name stuck. It's been used by everyone from new artists to artists with millions of monthly listeners.</p>"
+          }
         }
       },
       "block_order": [
@@ -575,7 +582,8 @@
         "faq_item_tqkfY8",
         "faq_item_97XAiX",
         "faq_item_jdhzFj",
-        "faq_item_6QFiBh"
+        "faq_item_6QFiBh",
+        "faq_item_gabe"
       ],
       "name": "FAQ — Buying",
       "settings": {
@@ -753,11 +761,11 @@
     "hero_dual_video_WpYMX9",
     "hero_jVaWmY",
     "preset_showcase",
+    "artist_video_carousel_1_iEzYKG",
     "custom_preset_promo",
     "preset_ab_player_GAwyiF",
     "product_grid_YcwGd4",
     "product_list_fa6P9H",
-    "artist_video_carousel_1_iEzYKG",
     "preset_closer",
     "faq_buying_aUpQHi"
   ]
