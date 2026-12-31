@@ -8,6 +8,84 @@
  * ------------------------------------------------------------
  */{
   "sections": {
+    "preset_inside": {
+      "type": "preset-inside",
+      "blocks": {
+        "fl": {
+          "type": "version",
+          "settings": {
+            "product": "gabe-chain",
+            "daw": "FL Studio",
+            "label": "FL Studio",
+            "hide_description": true,
+            "contents": "## Stock | FL Studio's own plugins, plus two free downloads.\n- Main vocal chain\n- Adlib send\n- Reverb send\n- Delay send\n* Fresh Air (free), T-De-Esser 2 (free)\n## Pro | Built with outside plugins. Most are paid.\n- Main vocal chain\n- Adlib send\n- Reverb send\n- Delay send\n* Auto-Tune EFX+, Waves NS1, UAD LA-2A, Fresh Air (free), Waves RCompressor, Waves Magma, Waves S1 Imager, Waves DeEsser, ValhallaVintageVerb, Waves H-Delay\n## Guides | PDFs that walk you through it.\n- Setup guide | 2 pages, with links to every plugin\n- Vocal guide | 3 pages on getting a pro sound",
+            "contents_pt": "## Stock | Plugins do próprio FL Studio, mais dois downloads grátis.\n- Chain da voz principal\n- Send de adlib\n- Send de reverb\n- Send de delay\n* Fresh Air (free), T-De-Esser 2 (free)\n## Pro | Feita com plugins de fora. A maioria é paga.\n- Chain da voz principal\n- Send de adlib\n- Send de reverb\n- Send de delay\n* Auto-Tune EFX+, Waves NS1, UAD LA-2A, Fresh Air (free), Waves RCompressor, Waves Magma, Waves S1 Imager, Waves DeEsser, ValhallaVintageVerb, Waves H-Delay\n## Guias | PDFs em inglês com o passo a passo.\n- Guia de instalação | 2 páginas, com link pra cada plugin\n- Guia de voz | 3 páginas pra chegar num som profissional",
+            "needs": "Don't own the Pro plugins? Start with Stock. Both come in the same download.",
+            "needs_pt": "Não tem os plugins da Pro? Comece pela Stock. As duas vêm no mesmo download."
+          }
+        },
+        "ableton": {
+          "type": "version",
+          "settings": {
+            "product": "gabe-chain",
+            "daw": "Ableton",
+            "label": "Ableton",
+            "contents": "## Stock | Mac and Windows. Only Ableton's own effects.\n- Main vocal chain\n- Adlib vocal chain | Needs Live Suite\n## Pro for Windows | Built with outside plugins. Most are paid.\n- Main vocal chain\n- Adlib vocal chain\n* Auto-Tune EFX+, Waves NS1, UAD LA-2A, Fresh Air (free), Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, ValhallaVintageVerb, Waves H-Delay\n## Pro for Mac | A separate version with its own plugins. Most are paid.\n- Main vocal chain\n- Adlib vocal chain\n* Auto-Tune EFX+, UAD LA-2, FabFilter Pro-Q 4, FabFilter Pro-MB, FabFilter Pro-DS, FabFilter Saturn 2, Fresh Air (free), Waves RCompressor, ValhallaVintageVerb, ValhallaDelay, Ozone 10 Imager\n## Guide | A PDF that walks you through it.\n- Setup guide | 3 pages, with plugin lists and quick fixes",
+            "contents_pt": "## Stock | Mac e Windows. Só efeitos do próprio Ableton.\n- Chain da voz principal\n- Chain de adlib | Precisa do Live Suite\n## Pro pra Windows | Feita com plugins de fora. A maioria é paga.\n- Chain da voz principal\n- Chain de adlib\n* Auto-Tune EFX+, Waves NS1, UAD LA-2A, Fresh Air (free), Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, ValhallaVintageVerb, Waves H-Delay\n## Pro pra Mac | Uma versão separada, com outros plugins. A maioria é paga.\n- Chain da voz principal\n- Chain de adlib\n* Auto-Tune EFX+, UAD LA-2, FabFilter Pro-Q 4, FabFilter Pro-MB, FabFilter Pro-DS, FabFilter Saturn 2, Fresh Air (free), Waves RCompressor, ValhallaVintageVerb, ValhallaDelay, Ozone 10 Imager\n## Guia | Um PDF em inglês com o passo a passo.\n- Guia de instalação | 3 páginas, com listas de plugins e soluções rápidas",
+            "needs": "You need Ableton Live 12.4.16 or newer.",
+            "needs_pt": "Você precisa do Ableton Live 12.4.16 ou mais recente."
+          }
+        },
+        "logic": {
+          "type": "version",
+          "settings": {
+            "product": "gabe-chain",
+            "daw": "Logic",
+            "label": "Logic Pro",
+            "contents": "## Stock | Logic's own plugins, plus one free download.\n- Two main vocal tracks\n- Adlib track\n- Reverbs | Already routed\n- Delays | Already routed\n* Fresh Air (free)\n## Pro | Built with outside plugins. Most are paid.\n- Two main vocal tracks\n- Adlib track\n- Reverbs | Already routed\n- Filter delay | Already routed\n* Auto-Tune EFX+, FabFilter Pro-Q 4, FabFilter Pro-MB, FabFilter Pro-DS, Fresh Air (free), Waves RCompressor, ValhallaVintageVerb, ValhallaDelay, Ozone 10 Imager\n## Guide | A PDF that walks you through it.\n- Setup guide | 1 page, three steps",
+            "contents_pt": "## Stock | Plugins do próprio Logic, mais um download grátis.\n- Duas faixas de voz principal\n- Faixa de adlib\n- Reverbs | Já roteados\n- Delays | Já roteados\n* Fresh Air (free)\n## Pro | Feita com plugins de fora. A maioria é paga.\n- Duas faixas de voz principal\n- Faixa de adlib\n- Reverbs | Já roteados\n- Filter delay | Já roteado\n* Auto-Tune EFX+, FabFilter Pro-Q 4, FabFilter Pro-MB, FabFilter Pro-DS, Fresh Air (free), Waves RCompressor, ValhallaVintageVerb, ValhallaDelay, Ozone 10 Imager\n## Guia | Um PDF em inglês com o passo a passo.\n- Guia de instalação | 1 página, três passos",
+            "needs": "Don't own the Pro plugins? Start with Stock. Both come in the same download.",
+            "needs_pt": "Não tem os plugins da Pro? Comece pela Stock. As duas vêm no mesmo download."
+          }
+        },
+        "bandlab": {
+          "type": "version",
+          "settings": {
+            "product": "gabe-chain",
+            "daw": "BandLab",
+            "label": "BandLab",
+            "contents": "## The preset | One preset you open from a link and save to your account.\n- Gabe Chain vocal preset\n- Works on web, iOS and Android\n## Guide | A PDF with your preset link.\n- Setup guide | 1 page, four steps",
+            "contents_pt": "## O preset | Um preset que você abre por um link e salva na sua conta.\n- Preset vocal Gabe Chain\n- Funciona na web, no iOS e no Android\n## Guia | Um PDF em inglês com o link do seu preset.\n- Guia de instalação | 1 página, quatro passos",
+            "needs": "You need a BandLab account. This version is one preset, so there's no separate Stock or Pro.",
+            "needs_pt": "Você precisa de uma conta no BandLab. Esta versão é um preset só, sem Stock e Pro separadas."
+          }
+        },
+        "entry_fl": {
+          "type": "version",
+          "settings": {
+            "product": "the-entry-log-preset",
+            "daw": "FL Studio",
+            "label": "FL Studio",
+            "accent": "#d81e4f",
+            "contents": "## Stock + Free | FL Studio's own plugins, plus four free downloads.\n- Main vocal chain\n- FX track\n- Reverb send\n- Delay send\n* Bertom Denoiser Classic (free), Fresh Air (free), T-De-Esser 2 (free), Polyverse Wider (free)\n## Pro | Built with outside plugins. Most are paid.\n- Main vocal chain\n- Lo-fi FX track\n- Reverb send\n- Delay send\n* Auto-Tune EFX+, UAD LA-2A, Waves NS1, Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, Fresh Air (free)\n## Guide | A PDF that walks you through it.\n- Setup guide | 2 pages, with links to every plugin",
+            "contents_pt": "## Stock + Free | Plugins do próprio FL Studio, mais quatro downloads grátis.\n- Chain da voz principal\n- Faixa de FX\n- Send de reverb\n- Send de delay\n* Bertom Denoiser Classic (free), Fresh Air (free), T-De-Esser 2 (free), Polyverse Wider (free)\n## Pro | Feita com plugins de fora. A maioria é paga.\n- Chain da voz principal\n- Faixa de FX lo-fi\n- Send de reverb\n- Send de delay\n* Auto-Tune EFX+, UAD LA-2A, Waves NS1, Waves DeEsser, Waves RCompressor, Waves Magma, Waves S1 Imager, Fresh Air (free)\n## Guia | Um PDF em inglês com o passo a passo.\n- Guia de instalação | 2 páginas, com link pra cada plugin",
+            "needs": "For FL Studio only.",
+            "needs_pt": "Só pro FL Studio."
+          }
+        }
+      },
+      "block_order": ["fl", "ableton", "logic", "bandlab", "entry_fl"],
+      "settings": {
+        "lead": "what's in",
+        "heading": "The case",
+        "lead_pt": "o que vem",
+        "heading_pt": "Na caixa",
+        "background_color": "#f1f1ef",
+        "accent_color": "#1242fd",
+        "heading_color": "#111111",
+        "body_color": "#5f5f5c"
+      }
+    },
     "main": {
       "type": "product-information",
       "blocks": {
@@ -476,6 +554,7 @@
   },
   "order": [
     "main",
+    "preset_inside",
     "product_recommendations_qggXJq"
   ]
 }

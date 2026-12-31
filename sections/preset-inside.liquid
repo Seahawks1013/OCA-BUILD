@@ -1,0 +1,310 @@
+{%- comment -%}
+  What's inside: shows what each version of a preset comes with. One "Version" block per DAW.
+  Only blocks whose product matches the page are shown, so other products are not affected.
+  Contents format, one per line:
+    ## Group title | short note
+    - Item | small detail
+    * Plugin, Plugin (free), Plugin
+{%- endcomment -%}
+{%- liquid
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign total = 0
+  for block in section.blocks
+    if block.settings.product.handle == product.handle
+      assign total = total | plus: 1
+    endif
+  endfor
+  assign current = product.selected_or_first_available_variant.title | downcase | strip
+  assign accent = section.settings.accent_color
+  assign first_key = ''
+  assign has_current = false
+  assign hide_desc = false
+  for block in section.blocks
+    if block.settings.product.handle == product.handle
+      assign key = block.settings.daw | downcase | strip
+      if first_key == ''
+        assign first_key = key
+      endif
+      if key == current
+        assign has_current = true
+      endif
+      if block.settings.hide_description
+        assign hide_desc = true
+      endif
+      if block.settings.accent != blank
+        assign accent = block.settings.accent
+      endif
+    endif
+  endfor
+  unless has_current
+    assign current = first_key
+  endunless
+-%}
+{%- if total > 0 -%}
+<preset-inside id="whats-inside" class="pi is-out" style="--pi-bg: {{ section.settings.background_color }}; --pi-ink: {{ section.settings.heading_color }}; --pi-muted: {{ section.settings.body_color }}; --pi-accent: {{ accent }};">
+  <div class="pi__inner">
+    <h2 class="pi__head"><span>{% if is_pt %}{{ section.settings.lead_pt | escape }}{% else %}{{ section.settings.lead | escape }}{% endif %}</span> {% if is_pt %}{{ section.settings.heading_pt | escape }}{% else %}{{ section.settings.heading | escape }}{% endif %}</h2>
+
+    {%- if total > 1 -%}
+      <div class="pi__tabs" role="tablist" aria-label="DAW">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product.handle != product.handle -%}{%- continue -%}{%- endif -%}
+          {%- assign key = block.settings.daw | downcase | strip -%}
+          <button type="button" role="tab" class="pi__tab" id="pi-tab-{{ block.id }}" aria-controls="pi-panel-{{ block.id }}" aria-selected="{% if key == current %}true{% else %}false{% endif %}" tabindex="{% if key == current %}0{% else %}-1{% endif %}" data-daw="{{ key | escape }}" {{ block.shopify_attributes }}>
+            {%- render 'oca-daw-logo', daw: block.settings.daw, size: 30 -%}<span>{{ block.settings.label | default: block.settings.daw | escape }}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="pi__grid">
+      <div class="pi__stage" aria-hidden="true">
+        <div class="pi__disc"><div class="pi__spin">
+          {%- for block in section.blocks -%}
+            {%- if block.settings.product.handle != product.handle -%}{%- continue -%}{%- endif -%}
+            {%- assign key = block.settings.daw | downcase | strip -%}
+            <span class="pi__label{% if key == current %} is-on{% endif %}" data-daw="{{ key | escape }}">{%- render 'oca-daw-logo', daw: block.settings.daw, size: 64 -%}</span>
+          {%- endfor -%}
+        </div></div>
+        {%- if product.featured_image != blank -%}
+          {{ product.featured_image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 360px, 60vw', alt: '', loading: 'lazy', class: 'pi__case', draggable: 'false' }}
+        {%- endif -%}
+      </div>
+
+      <div class="pi__panels">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product.handle != product.handle -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign key = block.settings.daw | downcase | strip
+            assign contents = block.settings.contents
+            assign needs = block.settings.needs
+            if is_pt and block.settings.contents_pt != blank
+              assign contents = block.settings.contents_pt
+            endif
+            if is_pt and block.settings.needs_pt != blank
+              assign needs = block.settings.needs_pt
+            endif
+            assign lines = contents | newline_to_br | split: '<br />'
+            assign g = 0
+            assign list_open = false
+          -%}
+          <div class="pi__panel{% if key == current %} is-on{% endif %}" {% if total > 1 %}role="tabpanel" aria-labelledby="pi-tab-{{ block.id }}"{% endif %} id="pi-panel-{{ block.id }}" data-daw="{{ key | escape }}" {% unless key == current %}inert{% endunless %}>
+            {%- for raw in lines -%}
+              {%- liquid
+                assign line = raw | strip
+                if line == blank
+                  continue
+                endif
+                assign kind = line | slice: 0, 2
+                assign parts = line | remove_first: '## ' | remove_first: '- ' | remove_first: '* ' | split: '|'
+              -%}
+              {%- if kind == '##' -%}
+                {%- if list_open -%}</ul>{%- assign list_open = false -%}{%- endif -%}
+                {%- if g > 0 -%}</div></div></div>{%- endif -%}
+                {%- assign g = g | plus: 1 -%}
+                <div class="pi__track{% if g == 1 %} is-open{% endif %}">
+                  <button type="button" class="pi__row" aria-expanded="{% if g == 1 %}true{% else %}false{% endif %}" aria-controls="pi-{{ block.id }}-{{ g }}">
+                    <span class="pi__num" aria-hidden="true">{{ g }}</span>
+                    <span class="pi__name">{{ parts[0] | strip | escape }}<small>{{ parts[1] | strip | escape }}</small></span>
+                    <span class="pi__plus" aria-hidden="true"></span>
+                  </button>
+                  <div class="pi__body" id="pi-{{ block.id }}-{{ g }}" {% if g > 1 %}inert{% endif %}><div>
+              {%- elsif kind == '- ' -%}
+                {%- unless list_open -%}<ul class="pi__items" role="list">{%- assign list_open = true -%}{%- endunless -%}
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L20 7"/></svg><span>{{ parts[0] | strip | escape }}{% if parts[1] != blank %}<small>{{ parts[1] | strip | escape }}</small>{% endif %}</span></li>
+              {%- elsif kind == '* ' -%}
+                {%- if list_open -%}</ul>{%- assign list_open = false -%}{%- endif -%}
+                {%- assign plugs = parts[0] | split: ',' -%}
+                <p class="pi__plugs-title">{% if is_pt %}Plugins que você precisa{% else %}Plugins you need{% endif %}</p>
+                <ul class="pi__plugs" role="list">
+                  {%- for plug in plugs -%}
+                    {%- assign is_free = false -%}
+                    {%- if plug contains '(free)' -%}{%- assign is_free = true -%}{%- endif -%}
+                    <li{% if is_free %} class="is-free"{% endif %}>{{ plug | remove: '(free)' | strip | escape }}{% if is_free %} <b>{% if is_pt %}grátis{% else %}free{% endif %}</b>{% endif %}</li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if list_open -%}</ul>{%- endif -%}
+            {%- if g > 0 -%}</div></div></div>{%- endif -%}
+            {%- if needs != blank -%}<p class="pi__needs">{{ needs | escape }}</p>{%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</preset-inside>
+
+<script>
+  (() => {
+    if (customElements.get('preset-inside')) return;
+    customElements.define('preset-inside', class extends HTMLElement {
+      connectedCallback() {
+        if (this.ready) return;
+        this.ready = true;
+        this.tabs = [...this.querySelectorAll('[role="tab"]')];
+        this.tabs.forEach((t, i) => {
+          t.addEventListener('click', () => { this.show(t.dataset.daw); this.pick(t.dataset.daw); });
+          t.addEventListener('keydown', (e) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            const next = this.tabs[(i + step + this.tabs.length) % this.tabs.length];
+            next.focus(); next.click();
+          });
+        });
+        this.querySelectorAll('.pi__row').forEach((row) => row.addEventListener('click', () => this.toggle(row)));
+        this.onChange = (e) => {
+          const el = e.target;
+          if (this.picking || !el || el.type !== 'radio' || !el.closest('variant-picker, .variant-picker, .product-details')) return;
+          this.show(el.value.trim().toLowerCase());
+        };
+        document.addEventListener('change', this.onChange);
+      }
+      disconnectedCallback() { document.removeEventListener('change', this.onChange); this.ready = false; }
+      show(daw) {
+        const panel = [...this.querySelectorAll('.pi__panel')].find((p) => p.dataset.daw === daw);
+        if (!panel || panel.classList.contains('is-on')) return;
+        this.tabs.forEach((t) => { const on = t.dataset.daw === daw; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+        this.querySelectorAll('.pi__panel').forEach((p) => { p.classList.toggle('is-on', p === panel); p.inert = p !== panel; });
+        this.classList.remove('is-out');
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          this.querySelectorAll('.pi__label').forEach((l) => l.classList.toggle('is-on', l.dataset.daw === daw));
+          this.classList.add('is-out');
+        }, 380);
+      }
+      pick(daw) {
+        const input = [...document.querySelectorAll('.product-details input[type="radio"]')].find((i) => i.value.trim().toLowerCase() === daw);
+        if (!input || input.checked) return;
+        this.picking = true; input.click(); this.picking = false;
+      }
+      toggle(row) {
+        const track = row.parentElement, open = !track.classList.contains('is-open');
+        track.parentElement.querySelectorAll('.pi__track').forEach((t) => {
+          const on = t === track && open;
+          t.classList.toggle('is-open', on);
+          t.querySelector('.pi__row').setAttribute('aria-expanded', String(on));
+          t.querySelector('.pi__body').inert = !on;
+        });
+        const spin = this.querySelector('.pi__spin');
+        this.turn = (this.turn || 0) + 180;
+        spin.style.transform = 'rotate(' + this.turn + 'deg)';
+      }
+    });
+  })();
+</script>
+
+<style>
+  .pi { display: block; scroll-margin-top: 90px; background: var(--pi-bg); color: var(--pi-muted); padding: 72px var(--page-margin, 24px) 80px; overflow: hidden; }
+  .pi__inner { max-width: 1160px; margin-inline: auto; }
+  .pi__head { margin: 0 0 28px; font-family: var(--font-heading--family, inherit); font-size: clamp(52px, 7.4vw, 96px); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; text-transform: uppercase; color: var(--pi-ink); }
+  .pi__head span { display: block; margin-block-end: 6px; font-size: 0.34em; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; text-transform: none; color: var(--pi-muted); }
+  .pi__tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; margin-block-end: 40px; }
+  .pi__tab { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 8px 14px; border: 0; border-radius: 18px; background: #fff; color: var(--pi-ink); font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -0.015em; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease; }
+  .pi__tab:hover { transform: translateY(-2px); }
+  .pi__tab[aria-selected='true'] { background: linear-gradient(180deg, color-mix(in srgb, var(--pi-accent) 84%, #fff), var(--pi-accent)); color: #fff; }
+  .pi__tab img { width: 30px; height: 30px; border-radius: 8px; }
+  .pi__tab:focus-visible, .pi__row:focus-visible { outline: 3px solid var(--pi-accent); outline-offset: 3px; }
+  .pi__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+
+  .pi__stage { position: relative; aspect-ratio: 1.32; }
+  .pi__stage::before { content: ''; position: absolute; inset: 6% 8%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pi-accent) 30%, transparent), transparent); filter: blur(18px); }
+  .pi__case { position: absolute; z-index: 2; inset-block-start: 8%; inset-inline-start: 0; width: 66%; height: auto; aspect-ratio: 1120 / 957; object-fit: cover; border-radius: 14px; box-shadow: 0 26px 50px rgb(11 16 32 / 0.3); }
+  .pi__disc { position: absolute; z-index: 1; inset-block-start: 11%; inset-inline-start: 12%; width: 53%; aspect-ratio: 1; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .is-out .pi__disc { transform: translateX(64%) rotate(24deg); }
+  .pi__spin { position: relative; width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #fff 0 17%, #0b1020 17.5% 20%, transparent 20.5%), repeating-radial-gradient(circle, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 5px), conic-gradient(var(--pi-accent), color-mix(in srgb, var(--pi-accent) 50%, #fff), #0b1020, var(--pi-accent), #fff, var(--pi-accent), #0b1020, color-mix(in srgb, var(--pi-accent) 50%, #fff), var(--pi-accent)); box-shadow: 0 14px 30px rgb(11 16 32 / 0.3); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pi__label { grid-area: 1 / 1; opacity: 0; transform: rotate(-24deg); }
+  .pi__label.is-on { opacity: 1; }
+  .pi__label img { display: block; width: clamp(34px, 4vw, 52px); height: auto; border-radius: 12px; }
+
+  .pi__panels { display: grid; min-width: 0; }
+  .pi__panel { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateX(18px); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s; }
+  .pi__panel.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .pi__track { margin-block-end: 10px; border-radius: 22px; background: #fff; }
+  .pi__row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 20px; border: 0; border-radius: 22px; background: none; color: var(--pi-ink); font: inherit; text-align: start; cursor: pointer; }
+  .pi__num { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--pi-bg); font-size: 17px; font-weight: 900; transition: background 0.3s ease, color 0.3s ease; }
+  .is-open > .pi__row .pi__num { background: var(--pi-accent); color: #fff; }
+  .pi__name { flex: 1; min-width: 0; font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -0.03em; }
+  .pi__name small { display: block; margin-block-start: 4px; font-size: 15px; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--pi-muted); }
+  .pi__plus { position: relative; flex: 0 0 18px; height: 18px; }
+  .pi__plus::before, .pi__plus::after { content: ''; position: absolute; inset: 8px 0 auto; height: 2.5px; border-radius: 2px; background: var(--pi-ink); transition: transform 0.35s ease; }
+  .pi__plus::after { transform: rotate(90deg); }
+  .is-open > .pi__row .pi__plus::after { transform: rotate(0deg); }
+  .pi__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .is-open > .pi__body { grid-template-rows: 1fr; }
+  .pi__body > div { min-height: 0; overflow: hidden; padding-inline: 80px 20px; }
+  .pi__body > div > :last-child { margin-block-end: 22px; }
+  .pi__items { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin: 2px 0 18px; padding: 0; list-style: none; }
+  .pi__items li { display: flex; gap: 9px; margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--pi-ink); }
+  .pi__items svg { flex: 0 0 19px; width: 19px; height: 19px; fill: none; stroke: var(--pi-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pi__items small { display: block; font-size: 14px; font-weight: 500; color: var(--pi-muted); }
+  .pi__plugs-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--pi-muted); }
+  .pi__plugs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .pi__plugs li { margin: 0; padding: 6px 12px; border-radius: 99px; background: var(--pi-bg); font-size: 14px; font-weight: 700; color: var(--pi-ink); }
+  .pi__plugs b { color: var(--pi-accent); font-weight: 800; }
+  .pi__needs { margin: 16px 4px 0; font-size: 15px; line-height: 1.45; }
+
+  /* Preset product page: same look as the homepage */
+  {% if hide_desc %}main .product-details [class*="text_aEtTtq"] { display: none; }{% endif %}
+  main .product-details .text-block h1 { font-size: clamp(40px, 4.4vw, 64px) !important; font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; }
+  main .product-details product-price .price { font-size: clamp(30px, 3vw, 40px); font-weight: 900; letter-spacing: -0.045em; line-height: 1; }
+  main .product-details .add-to-cart-button { min-height: 56px; border: 0; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, {{ accent }} 84%, #fff), {{ accent }}); color: #fff; font-weight: 800; }
+
+  @media screen and (min-width: 750px) { main .product-information media-gallery .product-media-container, main .product-information media-gallery .product-media { border-radius: 24px; overflow: hidden; } }
+  html { scroll-behavior: smooth; }
+  @media screen and (max-width: 989px) {
+    .pi { padding-block: 48px 56px; }
+    .pi__tabs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; margin-block-end: 28px; }
+    .pi__tab { justify-content: flex-start; min-height: 56px; font-size: 16px; }
+    .pi__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .pi__stage { width: min(100%, 460px); margin-inline: auto; }
+    .pi__row { gap: 12px; padding: 16px; }
+    .pi__name { font-size: 20px; }
+    .pi__body > div { padding-inline: 16px; }
+    .pi__items { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pi *, .pi *::before, .pi *::after { transition: none !important; }
+  }
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Preset: what's inside",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "lead", "label": "Small heading", "default": "what's in" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The case" },
+    { "type": "text", "id": "lead_pt", "label": "Small heading (Portuguese)", "default": "o que vem" },
+    { "type": "text", "id": "heading_pt", "label": "Heading (Portuguese)", "default": "Na caixa" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#1242fd" },
+    { "type": "color", "id": "heading_color", "label": "Headings", "default": "#111111" },
+    { "type": "color", "id": "body_color", "label": "Text", "default": "#5f5f5c" }
+  ],
+  "blocks": [
+    {
+      "type": "version",
+      "name": "Version",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "daw", "label": "DAW", "info": "Same name as the DAW option on the product" },
+        { "type": "text", "id": "label", "label": "Name shown on the button" },
+        { "type": "color", "id": "accent", "label": "Accent (optional)" },
+        { "type": "checkbox", "id": "hide_description", "label": "Hide the description next to the cover", "default": false },
+        { "type": "textarea", "id": "contents", "label": "Contents", "info": "## Group | note, - Item | detail, * Plugin, Plugin (free)" },
+        { "type": "textarea", "id": "contents_pt", "label": "Contents (Portuguese)" },
+        { "type": "textarea", "id": "needs", "label": "What they need" },
+        { "type": "textarea", "id": "needs_pt", "label": "What they need (Portuguese)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Preset: what's inside" }]
+}
+{% endschema %}
