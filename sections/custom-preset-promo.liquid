@@ -23,7 +23,7 @@
   <div class="cvpp__in">
     <a class="cvpp__pic" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
       {%- if section.settings.image != blank -%}
-        {{ section.settings.image | image_url: width: 1000 | image_tag: widths: '360, 560, 760, 1000', sizes: '(max-width: 989px) 60vw, 420px', loading: 'lazy', alt: '' }}
+        <span class="cvpp__box oca-wavebox">{{ section.settings.image | image_url: width: 1000 | image_tag: widths: '360, 560, 760, 1000', sizes: '(max-width: 989px) 60vw, 420px', loading: 'lazy', alt: '' }}{% if section.settings.image.src contains 'box-ring' %}{% render 'oca-wave' %}{% endif %}</span>
       {%- endif -%}
     </a>
     <div class="cvpp__txt">
@@ -39,8 +39,8 @@
   .cvpp { display: block; background: var(--cvpp-bg); color: #0b1020; padding: 72px var(--page-margin, 24px); }
   .cvpp__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; max-width: 1160px; margin-inline: auto; }
   .cvpp__pic { display: block; }
-  .cvpp__pic img { display: block; width: min(80%, 400px); height: auto; margin-inline: auto; filter: drop-shadow(0 28px 30px rgb(11 16 32 / 0.28)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-  .cvpp__pic:hover img { transform: translateY(-8px) scale(1.015); }
+  .cvpp__box { position: relative; display: block; width: min(80%, 400px); margin-inline: auto; transition: transform .5s cubic-bezier(.2,.8,.2,1); } .cvpp__box img { display: block; width: 100%; height: auto; filter: drop-shadow(0 28px 30px rgb(11 16 32 / 0.28)); }
+  .cvpp__pic:hover .cvpp__box { transform: translateY(-8px) scale(1.015); }
   .cvpp__pic:focus-visible, .cvpp__go:focus-visible { outline: 2px solid #1141fb; outline-offset: 4px; }
   .cvpp .cvpp__head { margin: 0 0 16px; font-family: var(--font-heading--family, inherit); font-size: clamp(48px, 6.2vw, 84px); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; text-transform: uppercase; color: #0b1020; }
   .cvpp__head span { display: block; margin-block-end: 8px; font-size: 0.36em; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; text-transform: none; color: #5b5b58; }
@@ -54,10 +54,10 @@
   @media screen and (max-width: 989px) {
     .cvpp { padding-block: 48px; }
     .cvpp__in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .cvpp__pic img { width: min(62%, 260px); }
+    .cvpp__box { width: min(62%, 260px); }
     .cvpp .cvpp__go { width: 100%; }
   }
-  @media (prefers-reduced-motion: reduce) { .cvpp__pic img, .cvpp .cvpp__go { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .cvpp__box, .cvpp .cvpp__go { transition: none; } }
 </style>
 {% schema %}
 {

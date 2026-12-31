@@ -1,0 +1,69 @@
+{%- comment -%}
+  Moving wave inside the ring of the Custom Vocal Preset box.
+  Goes in a .oca-wavebox right after the box picture, which must be custom-vocal-preset-box-ring.png (empty ring).
+{%- endcomment -%}
+<canvas class="oca-wave" data-oca-wave aria-hidden="true"></canvas>
+<style>
+  .oca-wavebox { position: relative; display: block; }
+  .oca-wavebox > img { display: block; width: 100%; height: auto; margin: 0; }
+  .oca-wave { position: absolute; left: 36%; top: 27%; width: 54%; height: 32%; pointer-events: none; }
+</style>
+<script>
+  (() => {
+    if (window.ocaWave) { window.ocaWave(); return; }
+    const W = 1114, H = 1500, BOX = [0.36, 0.27, 0.54, 0.32], N = 72, LINES = 4, TAU = Math.PI * 2;
+    // Flat box front to its place in the tilted picture.
+    const place = (x, y) => { const d = 1.07915022e-4 * x + 1; return [(0.718044559 * x + 217.259162) / d, (0.0744500846 * x + 0.75 * y) / d]; };
+    const height = (u, t, j) => {
+      const p = j * 1.05;
+      const a = Math.sin(TAU * 1.35 * u - t * 1.5 + p) * 0.62 + Math.sin(TAU * 2.35 * u - t * 1.05 + p * 1.6) * 0.38;
+      return Math.pow(Math.sin(Math.PI * u), 1.25) * a * (215 + 40 * Math.sin(t * 0.8 + j * 0.5)) * (1 - j * 0.13);
+    };
+    const start = (cv) => {
+      if (cv.dataset.on) return;
+      cv.dataset.on = '1';
+      const c = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+      let k = 1, grad, raf = 0, seen = false, t = 2.2, last = 0;
+      const size = () => {
+        const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (!w) return;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        k = cv.width / (BOX[2] * W);
+        const a = place(310, 850)[0], b = place(1190, 850)[0];
+        grad = c.createLinearGradient((a - BOX[0] * W) * k, 0, (b - BOX[0] * W) * k, 0);
+        [[0, '#c9fff6'], [0.18, '#6fe6e4'], [0.4, '#36b4ff'], [0.58, '#3f6dff'], [0.76, '#8a5cff'], [0.92, '#cf5be6'], [1, '#e9c8ff']].forEach((s) => grad.addColorStop(s[0], s[1]));
+        draw();
+      };
+      const draw = () => {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, cv.width, cv.height);
+        c.globalCompositeOperation = 'lighter';
+        c.lineJoin = 'round'; c.lineCap = 'butt'; c.fillStyle = c.strokeStyle = grad;
+        const L = [];
+        for (let j = 0; j < LINES; j++) {
+          const pts = [];
+          for (let i = 0; i <= N; i++) { const u = i / N, q = place(310 + 880 * u, 850 - height(u, t, j)); pts.push([(q[0] - BOX[0] * W) * k, (q[1] - BOX[1] * H) * k]); }
+          L.push(pts);
+        }
+        for (let j = 0; j < LINES - 1; j++) {
+          c.globalAlpha = 0.24; c.beginPath();
+          L[j].forEach((p) => c.lineTo(p[0], p[1])); L[j + 1].slice().reverse().forEach((p) => c.lineTo(p[0], p[1]));
+          c.fill();
+        }
+        L.forEach((pts, j) => {
+          const s = j === 0 || j === LINES - 1 ? 1 : 0.45;
+          c.beginPath(); pts.forEach((p) => c.lineTo(p[0], p[1]));
+          [[40, 0.045], [22, 0.08], [10, 0.16], [3.6, 0.95]].forEach((w) => { c.lineWidth = w[0] * k; c.globalAlpha = w[1] * s; c.stroke(); });
+        });
+      };
+      const tick = (now) => { raf = 0; t += Math.min((now - last) / 1000, 0.05); last = now; draw(); run(); };
+      const run = () => { if (!raf && seen && !still.matches && cv.isConnected) raf = requestAnimationFrame(tick); };
+      new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) { last = performance.now(); run(); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(cv);
+      still.addEventListener('change', run);
+      new ResizeObserver(size).observe(cv);
+    };
+    window.ocaWave = () => document.querySelectorAll('[data-oca-wave]').forEach(start);
+    window.ocaWave();
+    document.addEventListener('shopify:section:load', window.ocaWave);
+  })();
+</script>
