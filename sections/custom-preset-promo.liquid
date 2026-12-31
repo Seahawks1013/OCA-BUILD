@@ -1,0 +1,81 @@
+{%- comment -%} Homepage spot for the Custom Vocal Preset. The whole button goes to the product page. {%- endcomment -%}
+{%- liquid
+  assign p = section.settings.product
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign lead = section.settings.lead
+  assign heading = section.settings.heading
+  assign blurb = section.settings.blurb
+  assign button = section.settings.button
+  assign t_launch = 'Launch price'
+  if is_pt
+    assign lead = section.settings.lead_pt | default: lead
+    assign heading = section.settings.heading_pt | default: heading
+    assign blurb = section.settings.blurb_pt | default: blurb
+    assign button = section.settings.button_pt | default: button
+    assign t_launch = 'Preço de lançamento'
+  endif
+-%}
+{%- if p != blank -%}
+<div class="cvpp" style="--cvpp-bg: {{ section.settings.background_color }};">
+  <div class="cvpp__in">
+    <a class="cvpp__pic" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1000 | image_tag: widths: '360, 560, 760, 1000', sizes: '(max-width: 989px) 60vw, 420px', loading: 'lazy', alt: '' }}
+      {%- endif -%}
+    </a>
+    <div class="cvpp__txt">
+      <h2 class="cvpp__head"><span>{{ lead | escape }}</span>{{ heading | escape }}</h2>
+      <p class="cvpp__blurb">{{ blurb | escape }}</p>
+      <p class="cvpp__price"><strong>{{ p.price | money_without_trailing_zeros }}</strong>{% if p.compare_at_price > p.price %} <s>{{ p.compare_at_price | money_without_trailing_zeros }}</s> <em>{{ t_launch }}</em>{% endif %}</p>
+      <a class="cvpp__go" href="{{ p.url }}">{{ button | escape }}</a>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+<style>
+  .cvpp { display: block; background: var(--cvpp-bg); color: #0b1020; padding: 72px var(--page-margin, 24px); }
+  .cvpp__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; max-width: 1160px; margin-inline: auto; }
+  .cvpp__pic { display: block; }
+  .cvpp__pic img { display: block; width: min(80%, 400px); height: auto; margin-inline: auto; filter: drop-shadow(0 28px 30px rgb(11 16 32 / 0.28)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .cvpp__pic:hover img { transform: translateY(-8px) scale(1.015); }
+  .cvpp__pic:focus-visible, .cvpp__go:focus-visible { outline: 2px solid #1141fb; outline-offset: 4px; }
+  .cvpp .cvpp__head { margin: 0 0 16px; font-family: var(--font-heading--family, inherit); font-size: clamp(48px, 6.2vw, 84px); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; text-transform: uppercase; color: #0b1020; }
+  .cvpp__head span { display: block; margin-block-end: 8px; font-size: 0.36em; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; text-transform: none; color: #5b5b58; }
+  .cvpp .cvpp__blurb { max-width: 40ch; margin: 0 0 20px; font-size: 18px; line-height: 1.5; color: #5b5b58; }
+  .cvpp .cvpp__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 20px; color: #0b1020; }
+  .cvpp__price strong { font-size: 44px; font-weight: 900; letter-spacing: -0.045em; line-height: 1; }
+  .cvpp__price s { font-size: 18px; font-weight: 600; color: #5b5b58; }
+  .cvpp__price em { font-style: normal; font-size: 14px; font-weight: 800; color: #1141fb; }
+  .cvpp .cvpp__go { display: inline-grid; place-items: center; min-width: 260px; min-height: 58px; padding: 0 28px; box-sizing: border-box; border-radius: 18px; background: #1141fb; color: #fff; font-size: 17px; font-weight: 800; text-decoration: none; transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease; }
+  .cvpp .cvpp__go:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(17 65 251 / 0.32); }
+  @media screen and (max-width: 989px) {
+    .cvpp { padding-block: 48px; }
+    .cvpp__in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .cvpp__pic img { width: min(62%, 260px); }
+    .cvpp .cvpp__go { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cvpp__pic img, .cvpp .cvpp__go { transition: none; } }
+</style>
+{% schema %}
+{
+  "name": "Custom preset promo",
+  "tag": "section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "image_picker", "id": "image", "label": "Box picture" },
+    { "type": "text", "id": "lead", "label": "Small line" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "blurb", "label": "Text" },
+    { "type": "text", "id": "button", "label": "Button" },
+    { "type": "text", "id": "lead_pt", "label": "Small line (Portuguese)" },
+    { "type": "text", "id": "heading_pt", "label": "Heading (Portuguese)" },
+    { "type": "textarea", "id": "blurb_pt", "label": "Text (Portuguese)" },
+    { "type": "text", "id": "button_pt", "label": "Button (Portuguese)" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "Custom preset promo" }]
+}
+{% endschema %}

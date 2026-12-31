@@ -1,0 +1,37 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "custom_preset": {
+      "type": "custom-preset",
+      "blocks": {
+        "step1": { "type": "step", "settings": { "title": "Order", "text": "Pick your DAW and plugins, then check out.", "title_pt": "Peça", "text_pt": "Escolha sua DAW e os plugins e finalize a compra." } },
+        "step2": { "type": "step", "settings": { "title": "Send your vocal", "text": "Your order email has a button to send us a dry vocal and the beat.", "title_pt": "Envie sua voz", "text_pt": "O e-mail do pedido tem um botão para enviar sua voz crua e o beat." } },
+        "step3": { "type": "step", "settings": { "title": "Get your preset", "text": "It arrives by email 4 to 7 business days after we have your files.", "title_pt": "Receba seu preset", "text_pt": "Chega por e-mail de 4 a 7 dias úteis depois que recebermos seus arquivos." } },
+        "q1": { "type": "question", "settings": { "title": "What do I send you?", "text": "One dry vocal, with no pitch correction, reverb or compression, plus the beat. A song you like the sound of helps too.", "title_pt": "O que eu envio?", "text_pt": "Uma voz crua, sem afinação, reverb ou compressão, e o beat. Uma música com o som que você gosta também ajuda." } },
+        "q2": { "type": "question", "settings": { "title": "Do I need extra plugins?", "text": "No. Stock only uses what your DAW comes with. Pick Pro if you own plugins you want us to use, and tell us which ones when you send your vocal.", "title_pt": "Preciso de plugins extras?", "text_pt": "Não. O Stock só usa o que já vem na sua DAW. Escolha Pro se você tem plugins que quer usar, e diga quais são ao enviar sua voz." } },
+        "q3": { "type": "question", "settings": { "title": "Mac or Windows?", "text": "Both. Tell us which one you use, and your DAW version, when you send your vocal.", "title_pt": "Mac ou Windows?", "text_pt": "Os dois. Diga qual você usa, e a versão da sua DAW, ao enviar sua voz." } }
+      },
+      "block_order": ["step1", "step2", "step3", "q1", "q2", "q3"],
+      "settings": {
+        "product": "custom-vocal-preset",
+        "image": "shopify://shop_images/custom-vocal-preset-wave-box.png",
+        "lead": "Built for your voice.",
+        "heading": "Custom vocal preset",
+        "blurb": "Send us your vocal. We build a preset around it, in your DAW.",
+        "lead_pt": "Feito para a sua voz.",
+        "heading_pt": "Preset vocal exclusivo",
+        "blurb_pt": "Envie sua voz. A gente cria um preset em cima dela, na sua DAW.",
+        "background_color": "#f1f1ef"
+      }
+    }
+  },
+  "order": ["custom_preset"]
+}

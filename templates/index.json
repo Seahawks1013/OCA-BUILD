@@ -731,12 +731,29 @@
         "reviews_count": "1,800+",
         "reviews_url": ""
       }
+    },
+    "custom_preset_promo": {
+      "type": "custom-preset-promo",
+      "settings": {
+        "product": "custom-vocal-preset",
+        "image": "shopify://shop_images/custom-vocal-preset-wave-box.png",
+        "lead": "Built for your voice.",
+        "heading": "Go custom",
+        "blurb": "Send us your vocal. We build a preset around it, in your DAW.",
+        "button": "Build my preset",
+        "lead_pt": "Feito para a sua voz.",
+        "heading_pt": "Seu preset",
+        "blurb_pt": "Envie sua voz. A gente cria um preset em cima dela, na sua DAW.",
+        "button_pt": "Criar meu preset",
+        "background_color": "#f1f1ef"
+      }
     }
   },
   "order": [
     "hero_dual_video_WpYMX9",
     "hero_jVaWmY",
     "preset_showcase",
+    "custom_preset_promo",
     "preset_ab_player_GAwyiF",
     "product_grid_YcwGd4",
     "product_list_fa6P9H",

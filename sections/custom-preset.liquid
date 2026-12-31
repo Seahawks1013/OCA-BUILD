@@ -1,0 +1,271 @@
+{%- comment -%}
+  Custom Vocal Preset builder. Pick a DAW, pick plugins, then straight to checkout.
+  Used by the Custom Presets page and the Custom Vocal Preset product page.
+{%- endcomment -%}
+{%- liquid
+  assign p = section.settings.product
+  if p == blank
+    assign p = product
+  endif
+  assign is_pt = false
+  if request.locale.iso_code contains 'pt'
+    assign is_pt = true
+  endif
+  assign heading = section.settings.heading
+  assign lead = section.settings.lead
+  assign blurb = section.settings.blurb
+  if is_pt
+    assign heading = section.settings.heading_pt | default: heading
+    assign lead = section.settings.lead_pt | default: lead
+    assign blurb = section.settings.blurb_pt | default: blurb
+  endif
+  assign checkout_url = routes.cart_url | replace: '/cart', '/checkout'
+  assign v = p.selected_or_first_available_variant
+  if is_pt
+    assign t_daw = 'Escolha sua DAW'
+    assign t_plug = 'Escolha os plugins'
+    assign t_stock = 'Stock'
+    assign t_stock_d = 'Só os efeitos que já vêm na sua DAW'
+    assign t_pro = 'Pro'
+    assign t_pro_d = 'Usa os plugins que você já tem'
+    assign t_band = 'O BandLab só usa os próprios efeitos, então o seu é Stock.'
+    assign t_pick = 'Escolha sua DAW primeiro'
+    assign t_go = 'Criar meu preset'
+    assign t_note = 'Envie sua voz depois da compra. Seu preset chega em 4 a 7 dias úteis.'
+    assign t_launch = 'Preço de lançamento'
+    assign t_how = 'Como funciona.'
+    assign t_faq = 'Dúvidas.'
+    assign t_reg = 'Preço normal'
+  else
+    assign t_daw = 'Pick your DAW'
+    assign t_plug = 'Pick your plugins'
+    assign t_stock = 'Stock'
+    assign t_stock_d = 'Only the effects your DAW comes with'
+    assign t_pro = 'Pro'
+    assign t_pro_d = 'Uses the plugins you already own'
+    assign t_band = 'BandLab only runs its own effects, so yours is Stock.'
+    assign t_pick = 'Pick your DAW first'
+    assign t_go = 'Build my preset'
+    assign t_note = 'Send your vocal after checkout. Your preset comes back in 4 to 7 business days.'
+    assign t_launch = 'Launch price'
+    assign t_how = 'How it works.'
+    assign t_faq = 'Questions.'
+    assign t_reg = 'Regular price'
+  endif
+  assign icon_daws = 'FL Studio,Ableton,Logic Pro,BandLab' | split: ','
+-%}
+<div class="cvp" style="--cvp-bg: {{ section.settings.background_color }};">
+  <div class="cvp__top">
+    <div class="cvp__intro">
+      <h1 class="cvp__head"><span>{{ lead | escape }}</span>{{ heading | escape }}</h1>
+      <p class="cvp__blurb">{{ blurb | escape }}</p>
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1000 | image_tag: class: 'cvp__box', widths: '360, 560, 760, 1000', sizes: '(max-width: 989px) 60vw, 400px', loading: 'eager', fetchpriority: 'high' }}
+      {%- endif -%}
+    </div>
+
+    {%- if p != blank and v != blank -%}
+    <form class="cvp__card" action="{{ routes.cart_add_url }}" method="post" data-cvp data-pick="{{ t_pick | escape }}" data-go="{{ t_go | escape }}">
+      <input type="hidden" name="id" value="" data-id>
+      <input type="hidden" name="quantity" value="1">
+      <input type="hidden" name="return_to" value="{{ checkout_url }}">
+
+      <fieldset class="cvp__set">
+        <legend>{{ t_daw }}</legend>
+        <div class="cvp__daws">
+          {%- for value in p.options_with_values[0].values -%}
+            {%- assign has_icon = false -%}
+            {%- if icon_daws contains value.name -%}{%- assign has_icon = true -%}{%- endif -%}
+            <label class="cvp__daw{% if has_icon %} cvp__daw--icon{% endif %}">
+              <input type="radio" name="cvp_daw" value="{{ value.name | escape }}" required autocomplete="off">
+              <span>{%- if has_icon -%}{%- render 'oca-daw-logo', daw: value.name, size: 30 -%}{%- endif -%}{{ value.name | escape }}</span>
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+
+      <fieldset class="cvp__set">
+        <legend>{{ t_plug }}</legend>
+        <div class="cvp__plugs">
+          <label class="cvp__plug"><input type="radio" name="cvp_plug" value="Stock" checked autocomplete="off"><span><b>{{ t_stock }}</b><small>{{ t_stock_d }}</small></span></label>
+          <label class="cvp__plug"><input type="radio" name="cvp_plug" value="Pro" autocomplete="off"><span><b>{{ t_pro }}</b><small>{{ t_pro_d }}</small></span></label>
+        </div>
+        <p class="cvp__band" data-band role="status" hidden>{{ t_band }}</p>
+      </fieldset>
+
+      <p class="cvp__price">
+        <strong>{{ v.price | money_without_trailing_zeros }}</strong>
+        {%- if v.compare_at_price > v.price -%}
+          <span class="cvp__sr">{{ t_reg }}</span><s>{{ v.compare_at_price | money_without_trailing_zeros }}</s>
+          <em>{{ t_launch }}</em>
+        {%- endif -%}
+      </p>
+      <button type="submit" class="cvp__go"><span data-label>{{ t_pick }}</span></button>
+      <p class="cvp__note">{{ t_note }}</p>
+      <script type="application/json" data-map>{ {%- for vv in p.variants -%}{{ vv.title | json }}:{{ vv.id }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }</script>
+    </form>
+    {%- endif -%}
+  </div>
+
+  <div class="cvp__how">
+    <h2 class="cvp__h2">{{ t_how }}</h2>
+    <ol class="cvp__steps">
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'step' -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign a = block.settings.title
+          assign b = block.settings.text
+          if is_pt
+            assign a = block.settings.title_pt | default: a
+            assign b = block.settings.text_pt | default: b
+          endif
+        -%}
+        <li {{ block.shopify_attributes }}><h3>{{ a | escape }}</h3><p>{{ b | escape }}</p></li>
+      {%- endfor -%}
+    </ol>
+  </div>
+
+  <div class="cvp__faq">
+    <h2 class="cvp__h2">{{ t_faq }}</h2>
+    <div>
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'question' -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign a = block.settings.title
+          assign b = block.settings.text
+          if is_pt
+            assign a = block.settings.title_pt | default: a
+            assign b = block.settings.text_pt | default: b
+          endif
+        -%}
+        <details {{ block.shopify_attributes }}><summary>{{ a | escape }}<i aria-hidden="true"></i></summary><p>{{ b | escape }}</p></details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- if request.page_type == 'product' -%}<script type="application/ld+json">{{ p | structured_data }}</script>{%- endif -%}
+
+<style>
+  .cvp { --cvp-ink: #0b1020; --cvp-blue: #1141fb; --cvp-line: #d9d9d4; --cvp-muted: #5b5b58; display: block; background: var(--cvp-bg); color: var(--cvp-ink); padding: 56px var(--page-margin, 24px) 80px; }
+  .cvp > div { max-width: 1160px; margin-inline: auto; }
+  .cvp__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 56px; align-items: center; }
+  .cvp .cvp__head { margin: 0 0 14px; font-family: var(--font-heading--family, inherit); font-size: clamp(50px, 6.6vw, 88px); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; text-transform: uppercase; color: var(--cvp-ink); }
+  .cvp__head span { display: block; margin-block-end: 8px; font-size: 0.36em; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; text-transform: none; color: var(--cvp-muted); }
+  .cvp .cvp__blurb { max-width: 40ch; margin: 0; font-size: 18px; line-height: 1.5; color: var(--cvp-muted); }
+  .cvp__box { display: block; width: min(76%, 360px); height: auto; margin: 32px auto 0; filter: drop-shadow(0 26px 28px rgb(11 16 32 / 0.28)); }
+  .cvp__card { padding: 26px; border-radius: 28px; background: #fff; box-shadow: 0 18px 44px rgb(11 16 32 / 0.08); box-sizing: border-box; }
+  .cvp__set { min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
+  .cvp__set legend { margin: 0 0 12px; padding: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--cvp-ink); }
+  .cvp__daws { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  .cvp__daw { grid-column: span 4; }
+  .cvp__daw--icon { grid-column: span 3; }
+  .cvp__plugs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cvp .cvp__set label { position: relative; display: block; width: auto; margin: 0; cursor: pointer; }
+  .cvp__set input { position: absolute; inset-block-end: 0; inset-inline-start: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  .cvp__set label > span { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 48px; padding: 6px 8px; box-sizing: border-box; border: 1.5px solid var(--cvp-line); border-radius: 14px; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--cvp-ink); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .cvp__daw--icon > span { flex-direction: column; gap: 8px; padding-block: 14px 12px !important; }
+  .cvp__daw--icon img { width: 30px; height: 30px; }
+  .cvp__plug > span { flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; gap: 3px; padding: 14px 16px !important; text-align: start !important; }
+  .cvp__plug b { font-size: 17px; font-weight: 800; }
+  .cvp__plug small { font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--cvp-muted); }
+  .cvp__set label:hover > span { border-color: #9aa3b8; }
+  .cvp__set input:checked + span { border-color: var(--cvp-blue); background: rgb(17 65 251 / 0.06); box-shadow: inset 0 0 0 1px var(--cvp-blue); }
+  .cvp__set input:focus-visible + span { outline: 2px solid var(--cvp-blue); outline-offset: 2px; }
+  .cvp__set input:disabled + span { opacity: 0.4; cursor: not-allowed; }
+  .cvp .cvp__band { margin: 10px 0 0; font-size: 14px; color: var(--cvp-muted); }
+  .cvp .cvp__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 14px; color: var(--cvp-ink); }
+  .cvp__price strong { font-size: 44px; font-weight: 900; letter-spacing: -0.045em; line-height: 1; }
+  .cvp__price s { font-size: 18px; font-weight: 600; color: var(--cvp-muted); }
+  .cvp__price em { font-style: normal; font-size: 14px; font-weight: 800; color: var(--cvp-blue); }
+  .cvp__go { width: 100%; min-height: 58px; padding: 0 22px; border: 0; border-radius: 18px; background: var(--cvp-blue); color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease; }
+  .cvp__go:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(17 65 251 / 0.32); }
+  .cvp__go:focus-visible { outline: 2px solid var(--cvp-ink); outline-offset: 3px; }
+  .cvp .cvp__note { margin: 12px 0 0; font-size: 14px; line-height: 1.45; text-align: center; color: var(--cvp-muted); }
+  .cvp__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cvp__how, .cvp__faq { padding-block-start: 88px; }
+  .cvp .cvp__h2 { margin: 0 0 28px; font-family: var(--font-heading--family, inherit); font-size: clamp(38px, 4.6vw, 60px); font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; text-transform: uppercase; color: var(--cvp-ink); }
+  .cvp__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; counter-reset: cvp; }
+  .cvp__steps li { counter-increment: cvp; padding-block-start: 18px; border-block-start: 2px solid var(--cvp-ink); }
+  .cvp .cvp__steps h3 { margin: 0 0 8px; font-family: inherit; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; text-transform: none; color: var(--cvp-ink); }
+  .cvp__steps h3::before { content: counter(cvp) '. '; color: var(--cvp-blue); }
+  .cvp .cvp__steps p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--cvp-muted); }
+  .cvp__faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
+  .cvp__faq details { border-block-end: 1px solid #cfcfca; }
+  .cvp__faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; cursor: pointer; list-style: none; }
+  .cvp__faq summary::-webkit-details-marker { display: none; }
+  .cvp__faq summary:focus-visible { outline: 2px solid var(--cvp-blue); outline-offset: 2px; }
+  .cvp__faq i { position: relative; flex: 0 0 16px; height: 16px; transition: transform .25s ease; }
+  .cvp__faq i::before, .cvp__faq i::after { content: ''; position: absolute; inset: 7px 0; background: var(--cvp-ink); }
+  .cvp__faq i::after { transform: rotate(90deg); }
+  .cvp__faq details[open] i { transform: rotate(45deg); }
+  .cvp .cvp__faq details p { max-width: 62ch; margin: 0; padding: 0 0 22px; font-size: 16px; line-height: 1.55; color: var(--cvp-muted); }
+  @media screen and (max-width: 989px) {
+    .cvp { padding-block: 32px 56px; }
+    .cvp__top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .cvp__box { width: min(56%, 230px); margin-block-start: 20px; }
+    .cvp__how, .cvp__faq { padding-block-start: 56px; }
+    .cvp__steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .cvp__faq { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .cvp .cvp__h2 { margin-block-end: 18px; }
+  }
+  @media screen and (max-width: 520px) {
+    .cvp__card { padding: 18px; border-radius: 24px; }
+    .cvp__daw { grid-column: span 6; }
+    .cvp__daw--icon { grid-column: span 3; }
+    .cvp__daw--icon > span { font-size: 12px !important; padding-inline: 2px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cvp__go, .cvp__faq i { transition: none; } .cvp__go:hover { transform: none; } }
+</style>
+
+<script>
+  (() => {
+    const sync = (f) => {
+      const map = JSON.parse(f.querySelector('[data-map]').textContent);
+      const daw = f.querySelector('[name="cvp_daw"]:checked');
+      const pro = f.querySelector('[name="cvp_plug"][value="Pro"]');
+      const noPro = !!daw && !map[daw.value + ' / Pro'];
+      pro.disabled = noPro;
+      if (noPro) f.querySelector('[name="cvp_plug"][value="Stock"]').checked = true;
+      f.querySelector('[data-band]').hidden = !noPro;
+      const plug = f.querySelector('[name="cvp_plug"]:checked');
+      f.querySelector('[data-id]').value = daw && plug ? map[daw.value + ' / ' + plug.value] || '' : '';
+      f.querySelector('[data-label]').textContent = daw ? f.dataset.go : f.dataset.pick;
+    };
+    const init = () => document.querySelectorAll('[data-cvp]').forEach((f) => {
+      if (f.dataset.ready) return;
+      f.dataset.ready = '1';
+      f.addEventListener('change', () => sync(f));
+      sync(f);
+    });
+    init();
+    document.addEventListener('shopify:section:load', init);
+    window.addEventListener('pageshow', () => document.querySelectorAll('[data-cvp]').forEach(sync));
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Custom preset builder",
+  "tag": "section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "image_picker", "id": "image", "label": "Box picture" },
+    { "type": "text", "id": "lead", "label": "Small line", "default": "Built for your voice." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Custom vocal preset" },
+    { "type": "textarea", "id": "blurb", "label": "Text", "default": "Send us your vocal. We build a preset around it, in your DAW." },
+    { "type": "text", "id": "lead_pt", "label": "Small line (Portuguese)" },
+    { "type": "text", "id": "heading_pt", "label": "Heading (Portuguese)" },
+    { "type": "textarea", "id": "blurb_pt", "label": "Text (Portuguese)" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#f1f1ef" }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Step", "settings": [
+      { "type": "text", "id": "title", "label": "Title" }, { "type": "textarea", "id": "text", "label": "Text" },
+      { "type": "text", "id": "title_pt", "label": "Title (Portuguese)" }, { "type": "textarea", "id": "text_pt", "label": "Text (Portuguese)" } ] },
+    { "type": "question", "name": "Question", "settings": [
+      { "type": "text", "id": "title", "label": "Question" }, { "type": "textarea", "id": "text", "label": "Answer" },
+      { "type": "text", "id": "title_pt", "label": "Question (Portuguese)" }, { "type": "textarea", "id": "text_pt", "label": "Answer (Portuguese)" } ] }
+  ],
+  "presets": [{ "name": "Custom preset builder" }]
+}
+{% endschema %}
